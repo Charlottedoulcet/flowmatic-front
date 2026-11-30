@@ -8,6 +8,7 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import SectionTitle from "./SectionTitle";
+import { formatDate } from "../../../utils/formatData";
 
 export default function PreviewItinerarySummary({ days }) {
   if (!days?.length) return null;
@@ -33,7 +34,7 @@ export default function PreviewItinerarySummary({ days }) {
                 <TableCell>
                   <Typography sx={{ color: "primary.main", fontWeight: 700, fontSize: "13px" }}>J{day.dayNumber}</Typography>
                 </TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap" }}>{day.date ?? "—"}</TableCell>
+                <TableCell sx={{ whiteSpace: "nowrap" }}>{formatDate(day.date) || "—"}</TableCell>
                 <TableCell>{day.summary ?? "—"}</TableCell>
                 <TableCell>{day.nightLocation ?? "—"}</TableCell>
               </TableRow>
