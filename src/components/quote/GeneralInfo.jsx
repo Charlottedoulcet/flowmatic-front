@@ -103,7 +103,7 @@ export default function GeneralInfo({ register, control, errors }) {
         </Box>
 
         <Box>
-          <FormLabel>Prix par personne (€) *</FormLabel>
+          <FormLabel>Prix par personne *</FormLabel>
           <TextField
             type="number"
             placeholder="3990"

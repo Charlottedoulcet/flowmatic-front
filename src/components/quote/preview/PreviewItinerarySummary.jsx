@@ -8,6 +8,14 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Typography from "@mui/material/Typography";
 import SectionTitle from "./SectionTitle";
+import { formatDate } from "../../../utils/formatData";
+
+// day.date is free text (e.g. "samedi 11 avril"): only strict, valid ISO dates are formatted
+function displayDayDate(value) {
+  if (!value) return "—";
+  const isIso = /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+  return isIso ? formatDate(value) : value;
+}
 
 export default function PreviewItinerarySummary({ days }) {
   if (!days?.length) return null;
@@ -33,7 +41,7 @@ export default function PreviewItinerarySummary({ days }) {
                 <TableCell>
                   <Typography sx={{ color: "primary.main", fontWeight: 700, fontSize: "13px" }}>J{day.dayNumber}</Typography>
                 </TableCell>
-                <TableCell sx={{ whiteSpace: "nowrap" }}>{day.date ?? "—"}</TableCell>
+                <TableCell sx={{ whiteSpace: "nowrap" }}>{displayDayDate(day.date)}</TableCell>
                 <TableCell>{day.summary ?? "—"}</TableCell>
                 <TableCell>{day.nightLocation ?? "—"}</TableCell>
               </TableRow>

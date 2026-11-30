@@ -15,18 +15,20 @@ export default function PreviewTopbar({ status, showEdit, onBack, onEdit }) {
         bgcolor: "background.paper",
         borderBottom: "1px solid",
         borderColor: "divider",
-        px: 4,
+        px: { xs: 2, sm: 4 },
         py: 1.5,
+        flexWrap: "wrap",
+        gap: 1,
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
         "@media print": { display: "none" },
       }}
     >
-      <Button startIcon={<ArrowBackIcon />} onClick={onBack} sx={{ color: "text.secondary" }}>
+      <Button startIcon={<ArrowBackIcon />} onClick={onBack} sx={{ color: "text.secondary", whiteSpace: "nowrap" }}>
         Retour au tableau de bord
       </Button>
-      <Box sx={{ display: "flex", gap: 1.5, alignItems: "center" }}>
+      <Box sx={{ display: "flex", gap: 1.5, alignItems: "center", flexWrap: "wrap" }}>
         <Button size="small" variant="outlined" startIcon={<PrintIcon />} onClick={() => window.print()}>
           Télécharger PDF
         </Button>
