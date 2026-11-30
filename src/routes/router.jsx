@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 import ProtectedLayout from "./ProtectedLayout";
+import HomeRedirect from "./HomeRedirect";
 import PublicRoute from "./PublicRoute";
 import RoleRoute from "./RoleRoute";
 import LoginPage from "../pages/LoginPage";
@@ -68,6 +69,6 @@ export const router = createBrowserRouter([
     ),
   },
 
-  { path: "/", element: <ProtectedRoute><Navigate to="/dashboard" replace /></ProtectedRoute> },
+  { path: "/", element: <ProtectedRoute><HomeRedirect /></ProtectedRoute> },
   { path: "*", element: <Navigate to="/login" replace /> },
 ]);

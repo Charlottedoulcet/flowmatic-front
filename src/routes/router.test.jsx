@@ -40,6 +40,12 @@ describe("router redirects", () => {
     expect(await screen.findByText("Employees page")).toBeInTheDocument();
   });
 
+  it("sends an authenticated admin-only user from / to /employees", async () => {
+    await visit("/", { authenticated: true, roles: ["ROLE_ADMIN"] });
+    expect(await screen.findByText("Employees page")).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/employees");
+  });
+
   it("still shows the login form to a visitor, and sends / to /login", async () => {
     await visit("/login", { authenticated: false });
     expect(await screen.findByText("Login page")).toBeInTheDocument();
