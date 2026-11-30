@@ -299,6 +299,20 @@ The **QuotePreviewPage** includes a **"Télécharger PDF"** button (in `PreviewT
 
 ---
 
+## ⚙️ CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on push and pull requests to `dev` and `main`:
+
+- **test**: Node 22, `npm ci`, `npm run lint`, `npx vitest run`, `npm run build`.
+- **docker**: `docker build .` (no push).
+
+Run the same locally:
+
+```bash
+npm ci && npm run lint && npx vitest run && npm run build
+docker build .
+```
+
 ## 👩‍💻 Team
 
 | Developer                   | GitHub                                                   | LinkedIn                                                        |
