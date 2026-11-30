@@ -19,6 +19,8 @@ async function fillAndSubmit({ email = "a@b.com", password = "longenough1" } = {
   await user.click(screen.getByRole("button", { name: "Créer mon agence" }));
 }
 
+beforeEach(() => vi.clearAllMocks());
+
 const setup = () =>
   render(
     <AuthProvider>
@@ -29,8 +31,6 @@ const setup = () =>
   );
 
 describe("RegisterPage validation", () => {
-  beforeEach(() => vi.clearAllMocks());
-
   it("rejects a 7-character password (server requires 8 to 72)", async () => {
     setup();
     await fillAndSubmit({ password: "1234567" });
@@ -67,5 +67,14 @@ describe("RegisterPage server errors", () => {
     setup();
     await fillAndSubmit();
     expect(await screen.findByText("Cette adresse email est déjà utilisée.")).toBeInTheDocument();
+  });
+});
+
+describe("RegisterPage native validation", () => {
+  it("shows the French email message, not the browser tooltip", async () => {
+    setup();
+    await fillAndSubmit({ email: "not-an-email" });
+    expect(await screen.findByText("Adresse email invalide")).toBeInTheDocument();
+    expect(authService.register).not.toHaveBeenCalled();
   });
 });

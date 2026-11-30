@@ -13,6 +13,8 @@ import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
+const PERCENT_MSG = "Le pourcentage doit être compris entre 0 et 100";
+
 export default function PaymentConditionList({ fields, register, errors, append, remove }) {
   return (
     <Accordion defaultExpanded={fields.length > 0}>
@@ -64,10 +66,12 @@ export default function PaymentConditionList({ fields, register, errors, append,
                   <TableCell>
                     <TextField
                       type="number"
-                      {...register(`paymentConditions.${index}.percentage`, { valueAsNumber: true, min: 0, max: 100 })}
+                      {...register(`paymentConditions.${index}.percentage`, { valueAsNumber: true, min: { value: 0, message: PERCENT_MSG }, max: { value: 100, message: PERCENT_MSG } })}
                       variant="standard"
                       placeholder="20"
                       size="small"
+                      error={!!errors.paymentConditions?.[index]?.percentage}
+                      helperText={errors.paymentConditions?.[index]?.percentage?.message}
                       slotProps={{ input: { disableUnderline: true }, htmlInput: { min: 0, max: 100 } }}
                     />
                   </TableCell>

@@ -112,7 +112,7 @@ export default function QuoteEditPage() {
   const deleteReason = deleteBlockedReason({ status, signedAt });
 
   return (
-    <Box component="form" onSubmit={(e) => form.handleSubmit(onSubmit)(e)}>
+    <Box component="form" noValidate onSubmit={(e) => form.handleSubmit(onSubmit)(e)}>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Typography variant="h1">Modifier le devis</Typography>
         <Tooltip title={deleteReason ?? ""}>

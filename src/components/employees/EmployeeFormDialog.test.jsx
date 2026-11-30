@@ -8,6 +8,8 @@ import EmployeeFormDialog from "./EmployeeFormDialog";
 vi.mock("../../services/userService", () => ({ userService: { create: vi.fn(), update: vi.fn() } }));
 import { userService } from "../../services/userService";
 
+beforeEach(() => vi.clearAllMocks());
+
 const setup = (employee = null) =>
   render(
     <AuthProvider>
@@ -26,8 +28,6 @@ async function fill(user, password, email = "a@b.com") {
 }
 
 describe("EmployeeFormDialog validation", () => {
-  beforeEach(() => vi.clearAllMocks());
-
   it("rejects a 7-character password on create", async () => {
     const user = userEvent.setup();
     setup();
@@ -56,5 +56,16 @@ describe("EmployeeFormDialog server errors", () => {
     await user.click(screen.getByRole("button", { name: "Créer l'employé" }));
     expect(await screen.findByText("Email déjà utilisé ailleurs")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});
+
+describe("EmployeeFormDialog native validation", () => {
+  it("shows the French email message, not the browser tooltip", async () => {
+    const user = userEvent.setup();
+    setup();
+    await fill(user, "longenough1", "not-an-email");
+    await user.click(screen.getByRole("button", { name: "Créer l'employé" }));
+    expect(await screen.findByText("Email invalide")).toBeInTheDocument();
+    expect(userService.create).not.toHaveBeenCalled();
   });
 });

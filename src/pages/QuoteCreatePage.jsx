@@ -35,7 +35,7 @@ export default function QuoteCreatePage() {
   }
 
   return (
-    <Box component="form" onSubmit={(e) => form.handleSubmit(onSubmit)(e)}>
+    <Box component="form" noValidate onSubmit={(e) => form.handleSubmit(onSubmit)(e)}>
       <Typography variant="h1" color="text.primary" sx={{ mb: 3 }}>
         Nouveau devis
       </Typography>

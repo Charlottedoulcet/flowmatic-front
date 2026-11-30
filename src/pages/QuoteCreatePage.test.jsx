@@ -161,3 +161,37 @@ describe("QuoteCreatePage client-side rules (same as the server)", () => {
     expect(quoteService.create).not.toHaveBeenCalled();
   });
 });
+
+describe("QuoteCreatePage French messages instead of browser tooltips", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  async function submitWith(extra) {
+    const user = userEvent.setup();
+    setup();
+    await fillValid(user);
+    await extra(user);
+    await user.click(screen.getByRole("button", SUBMIT));
+  }
+
+  it("shows a French message for an invalid client email", async () => {
+    await submitWith((user) => user.type(screen.getByPlaceholderText("ex: anna@email.com"), "nope"));
+    expect(await screen.findByText("Adresse email invalide")).toBeInTheDocument();
+    expect(quoteService.create).not.toHaveBeenCalled();
+  });
+
+  it("shows the French message for 0 participants", async () => {
+    await submitWith(async () => fireEvent.change(screen.getByPlaceholderText("3"), { target: { value: "0" } }));
+    expect(await screen.findByText("Minimum 1 participant")).toBeInTheDocument();
+    expect(quoteService.create).not.toHaveBeenCalled();
+  });
+
+  it("shows a French message for a payment percentage above 100", async () => {
+    await submitWith(async (user) => {
+      await user.click(screen.getByTitle("Ajouter une condition"));
+      await user.type(screen.getByPlaceholderText("Description"), "Acompte");
+      fireEvent.change(screen.getByPlaceholderText("20"), { target: { value: "150" } });
+    });
+    expect(await screen.findByText("Le pourcentage doit être compris entre 0 et 100")).toBeInTheDocument();
+    expect(quoteService.create).not.toHaveBeenCalled();
+  });
+});

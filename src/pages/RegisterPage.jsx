@@ -90,7 +90,7 @@ export default function RegisterPage() {
           </Alert>
         )}
 
-        <Box component="form" onSubmit={handleSubmit(onSubmit)}>
+        <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)}>
           <Typography variant="body2" sx={{ fontWeight: 500, color: "text.primary", mb: 0.5, textAlign: "left" }}>
             Nom de l'agence
           </Typography>

@@ -51,9 +51,9 @@ export default function GeneralInfo({ register, control, errors }) {
             type="number"
             placeholder="3"
             size="small"
-            {...register("participantCount", { required: true, min: 1, valueAsNumber: true })}
+            {...register("participantCount", { required: "Minimum 1 participant", min: { value: 1, message: "Minimum 1 participant" }, valueAsNumber: true })}
             error={!!errors.participantCount}
-            helperText={errors.participantCount && "Minimum 1 participant"}
+            helperText={errors.participantCount?.message}
             fullWidth
             slotProps={{ htmlInput: { min: 1 } }}
           />
@@ -139,7 +139,7 @@ export default function GeneralInfo({ register, control, errors }) {
             type="email"
             placeholder="ex: anna@email.com"
             size="small"
-            {...register("clientEmail")}
+            {...register("clientEmail", { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Adresse email invalide" } })}
             error={!!errors.clientEmail}
             helperText={errors.clientEmail?.message}
             fullWidth
