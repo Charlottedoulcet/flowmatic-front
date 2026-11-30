@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography";
 import CircularProgress from "@mui/material/CircularProgress";
 import { agencyService } from "../../services/agencyService";
 import { useSnackbar } from "../../hooks/useSnackbar";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export default function TermsConditions({ agency, onUpdate }) {
   const [terms, setTerms] = useState(agency?.termsAndConditions ?? "");
@@ -21,8 +22,8 @@ export default function TermsConditions({ agency, onUpdate }) {
       });
       onUpdate(updated);
       showSuccess("CGV sauvegardées");
-    } catch {
-      showError("Erreur lors de la sauvegarde");
+    } catch (err) {
+      showError(getErrorMessage(err));
     } finally {
       setSaving(false);
     }

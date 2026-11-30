@@ -9,6 +9,7 @@ import { userService } from "../services/userService";
 import EmployeeTable from "../components/employees/EmployeeTable";
 import EmployeeFormDialog from "../components/employees/EmployeeFormDialog";
 import DeleteEmployeeDialog from "../components/employees/DeleteEmployeeDialog";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 export default function EmployeesPage() {
   const [employees, setEmployees] = useState([]);
@@ -21,7 +22,7 @@ export default function EmployeesPage() {
     userService
       .getAll()
       .then(setEmployees)
-      .catch(() => setError("Impossible de charger les employés."))
+      .catch((err) => setError(getErrorMessage(err)))
       .finally(() => setLoading(false));
   }, []);
 

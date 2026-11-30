@@ -9,6 +9,7 @@ import { useTheme } from "@mui/material/styles";
 import { HexColorPicker } from "react-colorful";
 import { agencyService } from "../../services/agencyService";
 import { useSnackbar } from "../../hooks/useSnackbar";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export default function BrandColors({ agency, onUpdate }) {
   const theme = useTheme();
@@ -44,8 +45,8 @@ export default function BrandColors({ agency, onUpdate }) {
       });
       onUpdate(updated);
       showSuccess("Couleurs sauvegardées");
-    } catch {
-      showError("Erreur lors de la sauvegarde");
+    } catch (err) {
+      showError(getErrorMessage(err));
     } finally {
       setSaving(false);
     }

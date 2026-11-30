@@ -8,6 +8,7 @@ import UploadIcon from "@mui/icons-material/Upload";
 import { agencyService } from "../../services/agencyService";
 import { uploadService } from "../../services/uploadService";
 import { useSnackbar } from "../../hooks/useSnackbar";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 const MAX_SIZE_MB = 5;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -38,8 +39,8 @@ export default function AgencyLogo({ agency, onUpdate }) {
       const updated = await agencyService.updateAgency({ ...agency, logoUrl: url });
       showSuccess("Logo mis à jour avec succès");
       onUpdate(updated);
-    } catch {
-      showError("Erreur lors de l'upload du logo");
+    } catch (err) {
+      showError(getErrorMessage(err));
     } finally {
       setUploading(false);
       e.target.value = "";

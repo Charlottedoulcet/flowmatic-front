@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { quoteService } from "../services/quoteService";
 import { useSnackbar } from "./useSnackbar";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 const DEFAULT_VALUES = {
   title: "",
@@ -48,8 +49,7 @@ export function useQuoteForm() {
       setActiveDay(0);
       showSuccess("PDF extrait avec succès ! Vérifiez les données.");
     } catch (err) {
-      const msg = err.response?.data?.message ?? "Échec de l'extraction. Réessayez.";
-      showError(msg);
+      showError(getErrorMessage(err));
     } finally {
       setExtracting(false);
     }

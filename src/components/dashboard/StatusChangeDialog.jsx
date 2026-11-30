@@ -12,6 +12,7 @@ import Select from "@mui/material/Select";
 import { useSnackbar } from "../../hooks/useSnackbar";
 import { quoteService } from "../../services/quoteService";
 import { ALL_STATUSES } from "../../utils/statusConfig";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export default function StatusChangeDialog({ quote, onChanged, onClose }) {
   const [selected, setSelected] = useState("");
@@ -28,8 +29,7 @@ export default function StatusChangeDialog({ quote, onChanged, onClose }) {
       const updated = await quoteService.updateStatus(quote.id, selected);
       onChanged(updated);
     } catch (err) {
-      const msg = err.response?.data?.message ?? "Transition de statut invalide";
-      showError(msg);
+      showError(getErrorMessage(err));
     } finally {
       setSaving(false);
     }

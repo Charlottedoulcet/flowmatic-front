@@ -1,5 +1,8 @@
 import axios from "axios";
 
+// Pages wrapped in <RoleRoute> (see routes/router.jsx): a 403 there means the user's role changed.
+const ROLE_GUARDED_PATHS = /^\/(settings|employees|quotes\/new|quotes\/[^/]+\/edit)$/;
+
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
 });
@@ -24,7 +27,7 @@ api.interceptors.response.use(
       localStorage.removeItem("user");
       window.location.href = "/login";
     }
-    if (error.response?.status === 403 && !isAuthRequest) {
+    if (error.response?.status === 403 && ROLE_GUARDED_PATHS.test(window.location.pathname)) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
       window.location.href = "/login?roleChanged=1";
