@@ -31,7 +31,7 @@ export default function SupplementList({ fields, register, errors, append, remov
                 <IconButton
                   size="small"
                   title="Ajouter un supplément"
-                  onClick={() => append({ description: "", pricePerPerson: "", totalPrice: "", currency: "EUR" })}
+                  onClick={() => append({ description: "", pricePerPerson: "", totalPrice: "" })}
                   sx={{ bgcolor: "primary.light", color: "primary.dark", width: 22, height: 22 }}
                 >
                   <AddIcon sx={{ fontSize: 14 }} />
