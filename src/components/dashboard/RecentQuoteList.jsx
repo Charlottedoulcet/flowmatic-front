@@ -1,4 +1,3 @@
-import { useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
@@ -22,10 +21,8 @@ import { STATUS_TRANSITIONS } from "../../utils/statusConfig";
 
 const isFinal = (status) => !STATUS_TRANSITIONS[status]?.length;
 
-export default function RecentQuotesList({ quotes, userId, onStatusChange, onView, onEdit, onDelete, onAddNew }) {
-  const [filter, setFilter] = useState("mine");
-
-  const displayedQuotes = filter === "mine" ? quotes.filter((q) => q.createdById === userId) : quotes;
+// quotes is already filtered and paged by the API; `filters` and `pagination` are rendered around the table.
+export default function RecentQuotesList({ quotes, scope, onScopeChange, noQuoteYet, filters, pagination, onStatusChange, onView, onEdit, onDelete, onAddNew }) {
 
   return (
     <Paper sx={{ borderRadius: 2 }}>
@@ -34,16 +31,18 @@ export default function RecentQuotesList({ quotes, userId, onStatusChange, onVie
           Devis récents
         </Typography>
         <Box sx={{ display: "flex", gap: 1 }}>
-          <Button size="small" variant={filter === "mine" ? "contained" : "outlined"} onClick={() => setFilter("mine")}>
+          <Button size="small" variant={scope === "mine" ? "contained" : "outlined"} onClick={() => onScopeChange("mine")}>
             Mes devis
           </Button>
-          <Button size="small" variant={filter === "all" ? "contained" : "outlined"} onClick={() => setFilter("all")}>
+          <Button size="small" variant={scope === "all" ? "contained" : "outlined"} onClick={() => onScopeChange("all")}>
             Tous les devis
           </Button>
         </Box>
       </Box>
 
-      {quotes.length === 0 ? (
+      {filters}
+
+      {quotes.length === 0 && noQuoteYet ? (
         <Box sx={{ textAlign: "center", py: 10, border: "1px dashed", borderColor: "divider", borderRadius: 2, m: 2 }}>
           <Typography variant="h2" color="text.secondary" gutterBottom>
             Aucun devis pour l'instant
@@ -55,7 +54,7 @@ export default function RecentQuotesList({ quotes, userId, onStatusChange, onVie
             Créer un devis
           </Button>
         </Box>
-      ) : displayedQuotes.length === 0 ? (
+      ) : quotes.length === 0 ? (
         <Box sx={{ textAlign: "center", py: 6, m: 2 }}>
           <Typography variant="body1" color="text.secondary">
             Aucun devis ne correspond à ce filtre.
@@ -77,7 +76,7 @@ export default function RecentQuotesList({ quotes, userId, onStatusChange, onVie
             </TableHead>
 
             <TableBody>
-              {displayedQuotes.map((quote) => (
+              {quotes.map((quote) => (
                 <TableRow key={quote.id} hover>
                   <TableCell sx={{ fontWeight: 600, color: "primary.main" }}>{quote.referenceNumber}</TableCell>
                   <TableCell>{quote.title}</TableCell>
@@ -123,6 +122,8 @@ export default function RecentQuotesList({ quotes, userId, onStatusChange, onVie
           </Table>
         </TableContainer>
       )}
+
+      {pagination}
     </Paper>
   );
 }
