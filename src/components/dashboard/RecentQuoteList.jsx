@@ -17,6 +17,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import StatusChip from "../shared/StatusChip";
+import { canDeleteQuote, canEditQuote, deleteBlockedReason, editBlockedReason } from "../../utils/quoteRules";
 
 export default function RecentQuotesList({ quotes, userId, onStatusChange, onView, onEdit, onDelete, onAddNew }) {
   const [filter, setFilter] = useState("mine");
@@ -90,20 +91,24 @@ export default function RecentQuotesList({ quotes, userId, onStatusChange, onVie
                           <VisibilityIcon fontSize="small" />
                         </IconButton>
                       </Tooltip>
-                      <Tooltip title="Modifier">
-                        <IconButton size="small" onClick={() => onEdit(quote.id)}>
-                          <EditIcon fontSize="small" />
-                        </IconButton>
+                      <Tooltip title={editBlockedReason(quote.status) ?? "Modifier"}>
+                        <span>
+                          <IconButton size="small" aria-label="Modifier" disabled={!canEditQuote(quote.status)} onClick={() => onEdit(quote.id)}>
+                            <EditIcon fontSize="small" />
+                          </IconButton>
+                        </span>
                       </Tooltip>
                       <Tooltip title="Changer le statut">
                         <IconButton size="small" onClick={() => onStatusChange(quote)}>
                           <SwapHorizIcon fontSize="small" />
                         </IconButton>
                       </Tooltip>
-                      <Tooltip title="Supprimer">
-                        <IconButton size="small" sx={{ color: "error.main" }} onClick={() => onDelete(quote.id)}>
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
+                      <Tooltip title={deleteBlockedReason(quote.status) ?? "Supprimer"}>
+                        <span>
+                          <IconButton size="small" aria-label="Supprimer" sx={{ color: "error.main" }} disabled={!canDeleteQuote(quote.status)} onClick={() => onDelete(quote.id)}>
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        </span>
                       </Tooltip>
                     </Box>
                   </TableCell>
