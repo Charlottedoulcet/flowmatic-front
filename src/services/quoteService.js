@@ -19,6 +19,12 @@ export const quoteService = {
     return response.data
   },
 
+  // [{ fromStatus (null at creation), toStatus, changedAt, changedBy: { id, firstName, lastName } | null }], oldest first
+  getHistory: async (id) => {
+    const response = await api.get(`/quotes/${id}/history`);
+    return response.data;
+  },
+
   create: async (quoteData) => {
     const response = await api.post("/quotes", quoteData);
     return response.data;

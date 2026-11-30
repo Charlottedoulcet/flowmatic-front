@@ -3,7 +3,7 @@ import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("../services/quoteService", () => ({
-  quoteService: { getById: vi.fn(), update: vi.fn(), delete: vi.fn(), extract: vi.fn() },
+  quoteService: { getById: vi.fn(), update: vi.fn(), delete: vi.fn(), extract: vi.fn(), getHistory: vi.fn() },
 }));
 import { quoteService } from "../services/quoteService";
 import QuoteEditPage from "./QuoteEditPage";
@@ -17,7 +17,21 @@ function setup(initial = "/quotes/1/edit") {
 }
 
 describe("QuoteEditPage", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    quoteService.getHistory.mockResolvedValue([]);
+  });
+
+  it("shows the status history of the quote, even when the quote is locked", async () => {
+    quoteService.getById.mockResolvedValue(quote({ status: "SIGNED" }));
+    quoteService.getHistory.mockResolvedValue([
+      { fromStatus: "SENT", toStatus: "SIGNED", changedAt: "2026-01-02T14:30:00", changedBy: null },
+    ]);
+    setup();
+    expect(await screen.findByRole("heading", { name: "Historique" })).toBeInTheDocument();
+    expect(await screen.findByText("Statut : Envoyé → Signé")).toBeInTheDocument();
+    expect(quoteService.getHistory).toHaveBeenCalledWith("1");
+  });
 
   it("shows the form for an editable quote", async () => {
     quoteService.getById.mockResolvedValue(quote({ status: "SENT" }));
