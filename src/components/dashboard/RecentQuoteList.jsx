@@ -17,6 +17,7 @@ import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import StatusChip from "../shared/StatusChip";
 import { canDeleteQuote, canEditQuote, deleteBlockedReason, editBlockedReason } from "../../utils/quoteRules";
+import { formatMoney } from "../../utils/formatData";
 import { STATUS_TRANSITIONS } from "../../utils/statusConfig";
 
 const isFinal = (status) => !STATUS_TRANSITIONS[status]?.length;
@@ -85,7 +86,7 @@ export default function RecentQuotesList({ quotes, scope, onScopeChange, noQuote
                   <TableCell>
                     <StatusChip status={quote.status} />
                   </TableCell>
-                  <TableCell align="right" sx={{ display: { xs: "none", sm: "table-cell" } }}>{quote.pricePerPerson != null ? `${Number(quote.pricePerPerson).toLocaleString("fr-FR")} ${quote.currency ?? "EUR"}` : "—"}</TableCell>
+                  <TableCell align="right" sx={{ display: { xs: "none", sm: "table-cell" } }}>{quote.pricePerPerson != null ? formatMoney(quote.pricePerPerson, quote.currency) : "—"}</TableCell>
                   <TableCell align="right">
                     <Box sx={{ display: "flex", gap: 0.5, justifyContent: "flex-end" }}>
                       <Tooltip title="Voir l'aperçu">

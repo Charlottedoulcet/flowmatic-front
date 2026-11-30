@@ -13,12 +13,13 @@ import QuoteFilters from "../components/dashboard/QuoteFilters";
 import RecentQuotesList from "../components/dashboard/RecentQuoteList";
 import StatusChangeDialog from "../components/dashboard/StatusChangeDialog";
 import DeleteQuoteDialog from "../components/dashboard/DeleteQuoteDialog";
+import { formatMoney } from "../utils/formatData";
 import { getErrorMessage } from "../utils/getErrorMessage";
 
 const formatRevenue = (byCurrency = {}) => {
   const entries = Object.entries(byCurrency);
-  if (entries.length === 0) return "0 €";
-  return entries.map(([currency, amount]) => `${Number(amount).toLocaleString("fr-FR")} ${currency === "EUR" ? "€" : currency}`).join(" · ");
+  if (entries.length === 0) return formatMoney(0);
+  return entries.map(([currency, amount]) => formatMoney(amount, currency)).join(" · ");
 };
 
 const PAGINATION_LABELS = { first: "Première page", last: "Dernière page", next: "Page suivante", previous: "Page précédente" };
