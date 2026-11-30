@@ -216,3 +216,10 @@ describe("QuoteCreatePage payment percentage server error", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
+
+describe("QuoteCreatePage price label", () => {
+  it("does not hard-code euros in the price label since the currency is selectable", () => {
+    setup();
+    expect(screen.getByText("Prix par personne *")).toBeInTheDocument();
+  });
+});

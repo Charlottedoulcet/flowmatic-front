@@ -71,4 +71,9 @@ describe("DashboardPage", () => {
       const btn = row.getByRole("button", { name: "Changer le statut" });
       if (disabled) expect(btn).toBeDisabled(); else expect(btn).toBeEnabled();
     });
+
+  it("shows each quote price in its own currency, not always euros", async () => {
+    renderDashboard([q(1, "PENDING", { pricePerPerson: 1500, currency: "USD" })]);
+    expect(await screen.findByText(/1\s?500\s*USD/)).toBeInTheDocument();
+  });
 });

@@ -86,7 +86,7 @@ export default function RecentQuotesList({ quotes, userId, onStatusChange, onVie
                   <TableCell>
                     <StatusChip status={quote.status} />
                   </TableCell>
-                  <TableCell align="right">{quote.pricePerPerson != null ? `${Number(quote.pricePerPerson).toLocaleString("fr-FR")} €` : "—"}</TableCell>
+                  <TableCell align="right">{quote.pricePerPerson != null ? `${Number(quote.pricePerPerson).toLocaleString("fr-FR")} ${quote.currency ?? "EUR"}` : "—"}</TableCell>
                   <TableCell align="right">
                     <Box sx={{ display: "flex", gap: 0.5, justifyContent: "flex-end" }}>
                       <Tooltip title="Voir l'aperçu">
