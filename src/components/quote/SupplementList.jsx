@@ -25,8 +25,8 @@ export default function SupplementList({ fields, register, errors, append, remov
           <TableHead>
             <TableRow>
               <TableCell>Description</TableCell>
-              <TableCell sx={{ width: 130 }}>Prix/pers. (€)</TableCell>
-              <TableCell sx={{ width: 130 }}>Prix total (€)</TableCell>
+              <TableCell sx={{ width: 130 }}>Prix/pers.</TableCell>
+              <TableCell sx={{ width: 130 }}>Prix total</TableCell>
               <TableCell sx={{ width: 48, textAlign: "right" }}>
                 <IconButton
                   size="small"
