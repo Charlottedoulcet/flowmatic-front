@@ -13,6 +13,7 @@ import Snackbar from "@mui/material/Snackbar";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 
+import QuoteHistory from "../components/quote/QuoteHistory";
 import QuoteFormBody from "../components/quote/QuoteFormBody";
 import { useQuoteForm } from "../hooks/useQuoteForm";
 import { quoteService } from "../services/quoteService";
@@ -134,6 +135,8 @@ export default function QuoteEditPage() {
           onDelete={() => setDeleteDialog(true)}
         />
       )}
+
+      <QuoteHistory quoteId={id} refreshKey={status} />
 
       <Dialog open={deleteDialog} onClose={() => setDeleteDialog(false)} maxWidth="xs" fullWidth>
         <DialogTitle sx={{ color: "text.primary" }}>Supprimer ce devis ?</DialogTitle>

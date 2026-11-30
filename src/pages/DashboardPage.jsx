@@ -69,10 +69,14 @@ export default function DashboardPage() {
   }, [reload]);
 
   const applyFilter = (patch) => setQuery((c) => ({ ...c, ...patch, page: 0 }));
+  const resetFilters = () => {
+    setSearchInput("");
+    applyFilter({ q: "", status: "" });
+  };
   const refresh = () => setReload((n) => n + 1);
 
   if (error) return <Box sx={{ p: 3 }}><Alert severity="error">{error}</Alert></Box>;
-  if (!result || !stats) return <Box sx={{ display: "flex", justifyContent: "center", mt: 8 }}><CircularProgress /></Box>;
+  if (!result || !stats) return <Box sx={{ display: "flex", justifyContent: "center", mt: 8 }}><CircularProgress aria-label="Chargement" /></Box>;
 
   const hasFilters = Boolean(query.q || query.status);
 
@@ -122,6 +126,7 @@ export default function DashboardPage() {
         onEdit={(id) => navigate(`/quotes/${id}/edit`)}
         onDelete={setDeleteTarget}
         onAddNew={() => navigate("/quotes/new")}
+        onResetFilters={hasFilters ? resetFilters : undefined}
       />
 
       <StatusChangeDialog

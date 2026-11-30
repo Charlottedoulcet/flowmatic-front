@@ -129,6 +129,32 @@ describe("DashboardPage", () => {
     expect(screen.queryByText("Aucun devis pour l'instant")).not.toBeInTheDocument();
   });
 
+  it("offers to create the first quote when the agency has none", async () => {
+    renderDashboard([], { stats: emptyStats });
+    expect(await screen.findByRole("button", { name: "Créer votre premier devis" })).toBeInTheDocument();
+  });
+
+  it("offers to reset the filters when they hide every quote, then restores the list", async () => {
+    const user = userEvent.setup();
+    const { last } = renderDashboard([], { stats: { ...emptyStats, total: 5 } });
+    await user.type(await screen.findByRole("textbox", { name: "Rechercher un devis" }), "zzz");
+    await waitFor(() => expect(last().get("q")).toBe("zzz"));
+    await user.click(await screen.findByRole("button", { name: "Réinitialiser les filtres" }));
+    await waitFor(() => expect(last().get("q")).toBeNull());
+    expect(screen.getByRole("textbox", { name: "Rechercher un devis" })).toHaveValue("");
+  });
+
+  it("does not offer a reset when no filter is active", async () => {
+    renderDashboard([], { stats: { ...emptyStats, total: 5 } });
+    await screen.findByText("Aucun devis ne correspond à ce filtre.");
+    expect(screen.queryByRole("button", { name: "Réinitialiser les filtres" })).not.toBeInTheDocument();
+  });
+
+  it("announces the loading state to assistive tech", () => {
+    renderDashboard([]);
+    expect(screen.getByRole("progressbar", { name: "Chargement" })).toBeInTheDocument();
+  });
+
   it("keeps the search box mounted (and focused) while results reload", async () => {
     const user = userEvent.setup();
     const { last } = renderDashboard([q(1, "SENT")]);
