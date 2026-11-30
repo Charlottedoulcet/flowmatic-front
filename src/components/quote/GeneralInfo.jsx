@@ -51,9 +51,9 @@ export default function GeneralInfo({ register, control, errors }) {
             type="number"
             placeholder="3"
             size="small"
-            {...register("participantCount", { required: true, min: 1, valueAsNumber: true })}
+            {...register("participantCount", { required: "Minimum 1 participant", min: { value: 1, message: "Minimum 1 participant" }, validate: (v) => Number.isInteger(v) || "Le nombre de participants doit être un entier", valueAsNumber: true })}
             error={!!errors.participantCount}
-            helperText={errors.participantCount && "Minimum 1 participant"}
+            helperText={errors.participantCount?.message}
             fullWidth
             slotProps={{ htmlInput: { min: 1 } }}
           />
@@ -83,7 +83,11 @@ export default function GeneralInfo({ register, control, errors }) {
           <Controller
             name="endDate"
             control={control}
-            rules={{ required: "La date de retour est obligatoire" }}
+            rules={{
+              required: "La date de retour est obligatoire",
+              // ISO dates compare correctly as strings
+              validate: (v, { startDate }) => !startDate || v >= startDate || "La date de retour doit être postérieure ou égale à la date de départ",
+            }}
             render={({ field }) => (
               <TextField
                 {...field}
@@ -104,9 +108,13 @@ export default function GeneralInfo({ register, control, errors }) {
             type="number"
             placeholder="3990"
             size="small"
-            {...register("pricePerPerson", { required: true, valueAsNumber: true })}
+            {...register("pricePerPerson", {
+              required: "Le prix est obligatoire",
+              valueAsNumber: true,
+              validate: (v) => v > 0 || "Le prix doit être supérieur à 0",
+            })}
             error={!!errors.pricePerPerson}
-            helperText={errors.pricePerPerson && "Le prix est obligatoire"}
+            helperText={errors.pricePerPerson?.message}
             fullWidth
             sx={{
               "& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button": { display: "none" },
@@ -119,7 +127,9 @@ export default function GeneralInfo({ register, control, errors }) {
           <TextField
             placeholder="EUR"
             size="small"
-            {...register("currency")}
+            {...register("currency", { validate: (v) => /^[A-Z]{3}$/.test(v) || "La devise doit contenir 3 lettres majuscules (ex : EUR)" })}
+            error={!!errors.currency}
+            helperText={errors.currency?.message}
             fullWidth
           />
         </Box>
@@ -129,7 +139,9 @@ export default function GeneralInfo({ register, control, errors }) {
             type="email"
             placeholder="ex: anna@email.com"
             size="small"
-            {...register("clientEmail")}
+            {...register("clientEmail", { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Adresse email invalide" } })}
+            error={!!errors.clientEmail}
+            helperText={errors.clientEmail?.message}
             fullWidth
           />
         </Box>

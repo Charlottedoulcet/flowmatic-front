@@ -12,7 +12,8 @@ import Paper from "@mui/material/Paper";
 import Grid from "@mui/material/Grid";
 import { useAuth } from "../context/useAuth";
 import { authService } from "../services/authService";
-import { getErrorMessage } from "../utils/getErrorMessage";
+import { applyServerErrors } from "../utils/applyServerErrors";
+import { PASSWORD_RULES } from "../utils/formRules";
 
 export default function RegisterPage() {
   const { login } = useAuth();
@@ -23,6 +24,7 @@ export default function RegisterPage() {
   const {
     register,
     handleSubmit,
+    setError: setFieldError,
     formState: { errors },
   } = useForm();
 
@@ -36,10 +38,9 @@ export default function RegisterPage() {
     } catch (err) {
       if (err.response?.status === 409) {
         setError("Cette adresse email est déjà utilisée.");
-      } else if (err.response?.status === 400) {
-        setError("Données invalides. Vérifiez le formulaire.");
       } else {
-        setError(getErrorMessage(err));
+        const msg = applyServerErrors(err, setFieldError, ["agencyName", "firstName", "lastName", "email", "password"]);
+        if (msg) setError(msg);
       }
     } finally {
       setLoading(false);
@@ -89,7 +90,7 @@ export default function RegisterPage() {
           </Alert>
         )}
 
-        <Box component="form" onSubmit={handleSubmit(onSubmit)}>
+        <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)}>
           <Typography variant="body2" sx={{ fontWeight: 500, color: "text.primary", mb: 0.5, textAlign: "left" }}>
             Nom de l'agence
           </Typography>
@@ -137,10 +138,10 @@ export default function RegisterPage() {
             autoComplete="new-password"
             {...register("password", {
               required: "Le mot de passe est requis",
-              minLength: { value: 6, message: "Minimum 6 caractères" },
+              ...PASSWORD_RULES,
             })}
             error={!!errors.password}
-            helperText={errors.password?.message ?? "Minimum 6 caractères"}
+            helperText={errors.password?.message ?? "Entre 8 et 72 caractères"}
             sx={{ mb: 3 }}
           />
 

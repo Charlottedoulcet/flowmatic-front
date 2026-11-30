@@ -12,6 +12,8 @@ import Typography from "@mui/material/Typography";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 
+const SELF_DELETE = "Vous ne pouvez pas supprimer votre propre compte";
+
 function formatRole(roles) {
   const labels = [];
   if (roles?.includes("ROLE_ADMIN")) labels.push("Admin");
@@ -19,7 +21,7 @@ function formatRole(roles) {
   return labels.join(", ") || "—";
 }
 
-export default function EmployeeTable({ employees, onEdit, onDelete }) {
+export default function EmployeeTable({ employees, currentUserId, onEdit, onDelete }) {
   if (employees.length === 0) {
     return (
       <Paper sx={{ borderRadius: 2, py: 8, textAlign: "center" }}>
@@ -54,10 +56,19 @@ export default function EmployeeTable({ employees, onEdit, onDelete }) {
                       <EditIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
-                  <Tooltip title="Supprimer">
-                    <IconButton size="small" color="error" onClick={() => onDelete(employee.id)}>
-                      <DeleteIcon fontSize="small" />
-                    </IconButton>
+                  <Tooltip title={employee.id === currentUserId ? SELF_DELETE : "Supprimer"}>
+                    {/* span: a disabled button does not fire the events the tooltip needs */}
+                    <span>
+                      <IconButton
+                        size="small"
+                        color="error"
+                        disabled={employee.id === currentUserId}
+                        aria-label={employee.id === currentUserId ? SELF_DELETE : "Supprimer"}
+                        onClick={() => onDelete(employee.id)}
+                      >
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
+                    </span>
                   </Tooltip>
                 </TableCell>
               </TableRow>

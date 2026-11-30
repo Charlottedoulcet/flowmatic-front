@@ -13,7 +13,9 @@ import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
-export default function PaymentConditionList({ fields, register, append, remove }) {
+const PERCENT_MSG = "Le pourcentage doit être compris entre 0 et 100";
+
+export default function PaymentConditionList({ fields, register, errors, append, remove }) {
   return (
     <Accordion defaultExpanded={fields.length > 0}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -24,7 +26,7 @@ export default function PaymentConditionList({ fields, register, append, remove 
         <Table size="small">
           <TableHead>
             <TableRow>
-              <TableCell>Description</TableCell>
+              <TableCell>Description *</TableCell>
               <TableCell sx={{ width: 80 }}>%</TableCell>
               <TableCell>Échéance</TableCell>
               <TableCell sx={{ width: 48, textAlign: "right" }}>
@@ -51,7 +53,9 @@ export default function PaymentConditionList({ fields, register, append, remove 
                 <TableRow key={field.id}>
                   <TableCell>
                     <TextField
-                      {...register(`paymentConditions.${index}.description`)}
+                      {...register(`paymentConditions.${index}.description`, { required: "La description est obligatoire" })}
+                      error={!!errors.paymentConditions?.[index]?.description}
+                      helperText={errors.paymentConditions?.[index]?.description?.message}
                       variant="standard"
                       placeholder="Description"
                       size="small"
@@ -62,10 +66,12 @@ export default function PaymentConditionList({ fields, register, append, remove 
                   <TableCell>
                     <TextField
                       type="number"
-                      {...register(`paymentConditions.${index}.percentage`, { valueAsNumber: true, min: 0, max: 100 })}
+                      {...register(`paymentConditions.${index}.percentage`, { valueAsNumber: true, min: { value: 0, message: PERCENT_MSG }, max: { value: 100, message: PERCENT_MSG } })}
                       variant="standard"
                       placeholder="20"
                       size="small"
+                      error={!!errors.paymentConditions?.[index]?.percentage}
+                      helperText={errors.paymentConditions?.[index]?.percentage?.message}
                       slotProps={{ input: { disableUnderline: true }, htmlInput: { min: 0, max: 100 } }}
                     />
                   </TableCell>

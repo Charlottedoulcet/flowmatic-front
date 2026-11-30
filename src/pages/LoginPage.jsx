@@ -99,11 +99,11 @@ export default function LoginPage() {
           </Alert>
         )}
 
-        <Box component="form" onSubmit={handleSubmit(onSubmit)}>
+        <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)}>
           <Typography variant="body2" sx={{ fontWeight: 500, color: "text.primary", mb: 0.5, textAlign: "left" }}>
             Adresse email
           </Typography>
-          <TextField fullWidth type="email" placeholder="ex: charlotte@agencesoleil.com" autoComplete="email" {...register("email", { required: "L'adresse email est requise" })} error={!!errors.email} helperText={errors.email?.message} sx={{ mb: 2 }} />
+          <TextField fullWidth type="email" placeholder="ex: charlotte@agencesoleil.com" autoComplete="email" {...register("email", { required: "L'adresse email est requise", pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Adresse email invalide" } })} error={!!errors.email} helperText={errors.email?.message} sx={{ mb: 2 }} />
 
           <Typography variant="body2" sx={{ fontWeight: 500, color: "text.primary", mb: 0.5, textAlign: "left" }}>
             Mot de passe

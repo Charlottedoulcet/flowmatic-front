@@ -12,7 +12,6 @@ import Typography from "@mui/material/Typography";
 import QuoteFormBody from "../components/quote/QuoteFormBody";
 import { useQuoteForm } from "../hooks/useQuoteForm";
 import { quoteService } from "../services/quoteService";
-import { getErrorMessage } from "../utils/getErrorMessage";
 
 export default function QuoteCreatePage() {
   const navigate = useNavigate();
@@ -30,13 +29,13 @@ export default function QuoteCreatePage() {
       submittingRef.current = true;
       navigate(`/quotes/${created.id}/preview`);
     } catch (err) {
-      form.showError(getErrorMessage(err));
+      form.handleServerError(err);
       form.setSaving(false);
     }
   }
 
   return (
-    <Box component="form" onSubmit={(e) => form.handleSubmit(onSubmit)(e)}>
+    <Box component="form" noValidate onSubmit={(e) => form.handleSubmit(onSubmit)(e)}>
       <Typography variant="h1" color="text.primary" sx={{ mb: 3 }}>
         Nouveau devis
       </Typography>

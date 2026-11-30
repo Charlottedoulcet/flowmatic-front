@@ -13,7 +13,7 @@ import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
-export default function AccommodationList({ fields, register, append, remove }) {
+export default function AccommodationList({ fields, register, errors, append, remove }) {
   return (
     <Accordion defaultExpanded={fields.length > 0}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -25,7 +25,7 @@ export default function AccommodationList({ fields, register, append, remove }) 
           <TableHead>
             <TableRow>
               <TableCell>Nom</TableCell>
-              <TableCell>Lieu</TableCell>
+              <TableCell>Lieu *</TableCell>
               <TableCell sx={{ width: 100 }}>Catégorie</TableCell>
               <TableCell>Description</TableCell>
               <TableCell sx={{ width: 48, textAlign: "right" }}>
@@ -64,7 +64,9 @@ export default function AccommodationList({ fields, register, append, remove }) 
                   </TableCell>
                   <TableCell>
                     <TextField
-                      {...register(`accommodations.${index}.location`)}
+                      {...register(`accommodations.${index}.location`, { required: "Le lieu est obligatoire" })}
+                      error={!!errors.accommodations?.[index]?.location}
+                      helperText={errors.accommodations?.[index]?.location?.message}
                       variant="standard"
                       placeholder="Lieu"
                       size="small"

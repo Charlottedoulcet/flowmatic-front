@@ -18,7 +18,8 @@ import { useSnackbar } from "../../hooks/useSnackbar";
 import { userService } from "../../services/userService";
 import FormLabel from "../shared/FormLabel";
 import RoleChangedDialog from "./RoleChangedDialog";
-import { getErrorMessage } from "../../utils/getErrorMessage";
+import { applyServerErrors } from "../../utils/applyServerErrors";
+import { PASSWORD_RULES } from "../../utils/formRules";
 
 const DEFAULTS = { firstName: "", lastName: "", email: "", password: "", roles: ["EMPLOYEE"] };
 
@@ -35,6 +36,7 @@ export default function EmployeeFormDialog({ open, employee, onSaved, onClose })
     reset,
     watch,
     setValue,
+    setError,
     formState: { errors },
   } = useForm({ defaultValues: DEFAULTS });
 
@@ -83,7 +85,8 @@ export default function EmployeeFormDialog({ open, employee, onSaved, onClose })
         onSaved(created);
       }
     } catch (err) {
-      showError(getErrorMessage(err));
+      const msg = applyServerErrors(err, setError, ["firstName", "lastName", "email", "password"]);
+      if (msg) showError(msg);
     } finally {
       setSaving(false);
     }
@@ -94,7 +97,7 @@ export default function EmployeeFormDialog({ open, employee, onSaved, onClose })
       <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
         <DialogTitle>{isEdit ? "Modifier l'employé" : "Nouvel employé"}</DialogTitle>
         <DialogContent>
-          <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
+          <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
             <Box sx={{ display: "flex", gap: 2 }}>
               <Box sx={{ flex: 1 }}>
                 <FormLabel>Prénom *</FormLabel>
@@ -129,7 +132,7 @@ export default function EmployeeFormDialog({ open, employee, onSaved, onClose })
                 type="password"
                 {...register("password", {
                   required: isEdit ? false : "Mot de passe requis",
-                  minLength: { value: 6, message: "Minimum 6 caractères" },
+                  ...PASSWORD_RULES,
                 })}
                 error={!!errors.password}
                 helperText={errors.password?.message}

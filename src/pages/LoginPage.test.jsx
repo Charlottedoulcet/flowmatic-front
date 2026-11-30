@@ -60,3 +60,14 @@ describe("LoginPage", () => {
     expect(localStorage.getItem("token")).toBe("jwt");
   });
 });
+
+describe("LoginPage validation", () => {
+  it("shows the French email message for a malformed email, not the browser tooltip", async () => {
+    renderPage();
+    const user = userEvent.setup();
+    await user.type(screen.getByPlaceholderText(/charlotte@/), "not-an-email");
+    await user.type(screen.getByPlaceholderText("••••••••"), "x");
+    await user.click(screen.getByRole("button", { name: "Se connecter" }));
+    expect(await screen.findByText("Adresse email invalide")).toBeInTheDocument();
+  });
+});

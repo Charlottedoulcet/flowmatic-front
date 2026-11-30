@@ -40,11 +40,13 @@ export default function DaySection({ index, register, errors, onRemove }) {
           />
         </Box>
         <Box>
-          <FormLabel>Date</FormLabel>
+          <FormLabel>Date *</FormLabel>
           <TextField
             placeholder="ex: samedi 11 avril"
             size="small"
-            {...register(`days.${index}.date`)}
+            {...register(`days.${index}.date`, { required: "La date du jour est obligatoire" })}
+            error={!!dayErrors.date}
+            helperText={dayErrors.date?.message}
             fullWidth
           />
         </Box>

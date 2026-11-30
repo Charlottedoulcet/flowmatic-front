@@ -13,7 +13,7 @@ import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 
-export default function SupplementList({ fields, register, append, remove }) {
+export default function SupplementList({ fields, register, errors, append, remove }) {
   return (
     <Accordion defaultExpanded={fields.length > 0}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -62,7 +62,9 @@ export default function SupplementList({ fields, register, append, remove }) {
                   <TableCell>
                     <TextField
                       type="number"
-                      {...register(`supplements.${index}.pricePerPerson`, { valueAsNumber: true })}
+                      {...register(`supplements.${index}.pricePerPerson`, { valueAsNumber: true, min: { value: 0, message: "Le prix ne peut pas être négatif" } })}
+                      error={!!errors.supplements?.[index]?.pricePerPerson}
+                      helperText={errors.supplements?.[index]?.pricePerPerson?.message}
                       variant="standard"
                       placeholder="0"
                       size="small"
@@ -76,7 +78,9 @@ export default function SupplementList({ fields, register, append, remove }) {
                   <TableCell>
                     <TextField
                       type="number"
-                      {...register(`supplements.${index}.totalPrice`, { valueAsNumber: true })}
+                      {...register(`supplements.${index}.totalPrice`, { valueAsNumber: true, min: { value: 0, message: "Le prix ne peut pas être négatif" } })}
+                      error={!!errors.supplements?.[index]?.totalPrice}
+                      helperText={errors.supplements?.[index]?.totalPrice?.message}
                       variant="standard"
                       placeholder="0"
                       size="small"
