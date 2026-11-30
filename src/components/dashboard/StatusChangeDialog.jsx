@@ -11,7 +11,7 @@ import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import { useSnackbar } from "../../hooks/useSnackbar";
 import { quoteService } from "../../services/quoteService";
-import { ALL_STATUSES } from "../../utils/statusConfig";
+import { ALL_STATUSES, STATUS_TRANSITIONS } from "../../utils/statusConfig";
 
 export default function StatusChangeDialog({ quote, onChanged, onClose }) {
   const [selected, setSelected] = useState("");
@@ -42,7 +42,7 @@ export default function StatusChangeDialog({ quote, onChanged, onClose }) {
         <FormControl fullWidth sx={{ mt: 1 }}>
           <InputLabel>Nouveau statut</InputLabel>
           <Select value={selected} label="Nouveau statut" onChange={(e) => setSelected(e.target.value)}>
-            {ALL_STATUSES.map((s) => (
+            {ALL_STATUSES.filter((s) => s.value === quote?.status || STATUS_TRANSITIONS[quote?.status]?.includes(s.value)).map((s) => (
               <MenuItem key={s.value} value={s.value}>{s.label}</MenuItem>
             ))}
           </Select>
