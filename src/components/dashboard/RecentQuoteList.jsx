@@ -11,10 +11,13 @@ import TableRow from "@mui/material/TableRow";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import AddIcon from "@mui/icons-material/Add";
+import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+import SearchOffIcon from "@mui/icons-material/SearchOff";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import EmptyState from "../shared/EmptyState";
 import StatusChip from "../shared/StatusChip";
 import { canDeleteQuote, canEditQuote, deleteBlockedReason, editBlockedReason } from "../../utils/quoteRules";
 import { STATUS_TRANSITIONS } from "../../utils/statusConfig";
@@ -22,7 +25,7 @@ import { STATUS_TRANSITIONS } from "../../utils/statusConfig";
 const isFinal = (status) => !STATUS_TRANSITIONS[status]?.length;
 
 // quotes is already filtered and paged by the API; `filters` and `pagination` are rendered around the table.
-export default function RecentQuotesList({ quotes, scope, onScopeChange, noQuoteYet, filters, pagination, onStatusChange, onView, onEdit, onDelete, onAddNew }) {
+export default function RecentQuotesList({ quotes, scope, onScopeChange, noQuoteYet, filters, pagination, onStatusChange, onView, onEdit, onDelete, onAddNew, onResetFilters }) {
 
   return (
     <Paper sx={{ borderRadius: 2 }}>
@@ -43,23 +46,20 @@ export default function RecentQuotesList({ quotes, scope, onScopeChange, noQuote
       {filters}
 
       {quotes.length === 0 && noQuoteYet ? (
-        <Box sx={{ textAlign: "center", py: 10, border: "1px dashed", borderColor: "divider", borderRadius: 2, m: 2 }}>
-          <Typography variant="h2" color="text.secondary" gutterBottom>
-            Aucun devis pour l'instant
-          </Typography>
-          <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-            Créez votre premier devis pour commencer.
-          </Typography>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={onAddNew}>
-            Créer un devis
-          </Button>
-        </Box>
+        <EmptyState
+          icon={DescriptionOutlinedIcon}
+          title="Aucun devis pour l'instant"
+          description="Importez le PDF d'un réceptif ou créez un devis pour composer votre première proposition."
+          action={{ label: "Créer votre premier devis", startIcon: <AddIcon />, onClick: onAddNew }}
+          sx={{ py: 10, border: "1px dashed", borderColor: "divider", borderRadius: 2, m: 2 }}
+        />
       ) : quotes.length === 0 ? (
-        <Box sx={{ textAlign: "center", py: 6, m: 2 }}>
-          <Typography variant="body1" color="text.secondary">
-            Aucun devis ne correspond à ce filtre.
-          </Typography>
-        </Box>
+        <EmptyState
+          icon={SearchOffIcon}
+          title="Aucun devis ne correspond à ce filtre."
+          description="Modifiez votre recherche ou le statut sélectionné."
+          action={onResetFilters && { label: "Réinitialiser les filtres", variant: "outlined", onClick: onResetFilters }}
+        />
       ) : (
         <TableContainer sx={{ borderRadius: 2 }}>
           <Table>
