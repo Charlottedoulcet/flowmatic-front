@@ -55,4 +55,20 @@ describe("QuoteEditPage", () => {
     await waitFor(() => expect(screen.queryByDisplayValue("Older")).not.toBeInTheDocument());
     expect(screen.getByDisplayValue("Newer")).toBeInTheDocument();
   });
+
+  it("keeps delete disabled for a CANCELLED quote that was signed once, focusable with its reason", async () => {
+    quoteService.getById.mockResolvedValue(quote({ status: "CANCELLED", signedAt: "2026-01-02T10:00:00" }));
+    setup();
+    expect(await screen.findByRole("button", { name: "Supprimer ce devis" })).toBeDisabled();
+    expect(screen.getByLabelText("Un devis signé ne peut pas être supprimé")).toHaveAttribute("tabindex", "0");
+  });
+
+  it("clears a previous load error when the id changes", async () => {
+    quoteService.getById.mockRejectedValueOnce(new Error("404")).mockResolvedValueOnce(quote({ id: 2, title: "Second" }));
+    const router = setup("/quotes/1/edit");
+    expect(await screen.findByText(/Impossible de charger le devis/)).toBeInTheDocument();
+    await act(() => router.navigate("/quotes/2/edit"));
+    expect(await screen.findByDisplayValue("Second")).toBeInTheDocument();
+    expect(screen.queryByText(/Impossible de charger le devis/)).not.toBeInTheDocument();
+  });
 });

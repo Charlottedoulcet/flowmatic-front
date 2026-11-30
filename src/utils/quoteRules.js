@@ -1,14 +1,13 @@
 // Lifecycle rules (the backend enforces them too): only PENDING and SENT are editable;
-// PENDING, SENT and CANCELLED can be deleted; SIGNED and PAID are never deletable.
+// a quote that is SIGNED/PAID, or that was ever signed (signedAt set), is never deletable.
 const EDITABLE = ["PENDING", "SENT"];
-const DELETABLE = ["PENDING", "SENT", "CANCELLED"];
 const ADJECTIVE = { SIGNED: "signé", PAID: "payé", CANCELLED: "annulé" };
 
 export const canEditQuote = (status) => EDITABLE.includes(status);
-export const canDeleteQuote = (status) => DELETABLE.includes(status);
+export const canDeleteQuote = ({ status, signedAt } = {}) => !(status === "SIGNED" || status === "PAID" || signedAt);
 
 export const editBlockedReason = (status) =>
   canEditQuote(status) ? null : `Un devis ${ADJECTIVE[status] ?? "verrouillé"} ne peut plus être modifié`;
 
-export const deleteBlockedReason = (status) =>
-  canDeleteQuote(status) ? null : `Un devis ${ADJECTIVE[status] ?? "verrouillé"} ne peut pas être supprimé`;
+export const deleteBlockedReason = (quote) =>
+  canDeleteQuote(quote) ? null : `Un devis ${quote?.status === "PAID" ? "payé" : "signé"} ne peut pas être supprimé`;

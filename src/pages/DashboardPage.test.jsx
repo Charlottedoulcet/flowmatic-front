@@ -50,4 +50,25 @@ describe("DashboardPage", () => {
     check("Modifier", edit);
     check("Supprimer", del);
   });
+
+  it("never lets a once-signed quote be deleted, even when CANCELLED", async () => {
+    renderDashboard([q(1, "CANCELLED", { signedAt: "2026-01-02T10:00:00" })]);
+    const row = within((await screen.findByText("REF-1")).closest("tr"));
+    expect(row.getByRole("button", { name: "Supprimer" })).toBeDisabled();
+  });
+
+  it("makes a disabled delete reachable by keyboard with its reason", async () => {
+    renderDashboard([q(1, "SIGNED")]);
+    const row = within((await screen.findByText("REF-1")).closest("tr"));
+    const wrapper = row.getByLabelText("Un devis signé ne peut pas être supprimé");
+    expect(wrapper).toHaveAttribute("tabindex", "0");
+  });
+
+  it.each([["PAID", true], ["CANCELLED", true], ["SENT", false]])(
+    "%s: status-change disabled=%s", async (status, disabled) => {
+      renderDashboard([q(1, status)]);
+      const row = within((await screen.findByText("REF-1")).closest("tr"));
+      const btn = row.getByRole("button", { name: "Changer le statut" });
+      if (disabled) expect(btn).toBeDisabled(); else expect(btn).toBeEnabled();
+    });
 });

@@ -28,6 +28,7 @@ export default function QuoteEditPage() {
   const [deleteDialog, setDeleteDialog] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [status, setStatus] = useState(null);
+  const [signedAt, setSignedAt] = useState(null);
 
   const submittingRef = useRef(false);
 
@@ -37,11 +38,16 @@ export default function QuoteEditPage() {
 
   useEffect(() => {
     let cancelled = false;
+    setLoading(true);
+    setLoadError(null);
+    setStatus(null);
+    setSignedAt(null);
     quoteService
       .getById(id)
       .then((quote) => {
         if (cancelled) return;
         setStatus(quote.status);
+        setSignedAt(quote.signedAt ?? null);
         const sortedQuote = {
           ...quote,
           days: [...(quote.days ?? [])].sort((a, b) => a.dayNumber - b.dayNumber),
@@ -99,15 +105,15 @@ export default function QuoteEditPage() {
   }
 
   const lockedReason = editBlockedReason(status);
-  const deleteReason = deleteBlockedReason(status);
+  const deleteReason = deleteBlockedReason({ status, signedAt });
 
   return (
     <Box component="form" onSubmit={form.handleSubmit(onSubmit)}>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Typography variant="h1">Modifier le devis</Typography>
         <Tooltip title={deleteReason ?? ""}>
-          <span>
-            <Button variant="outlined" color="error" disabled={!canDeleteQuote(status)} onClick={() => setDeleteDialog(true)}>
+          <span tabIndex={deleteReason ? 0 : undefined}>
+            <Button variant="outlined" color="error" disabled={!canDeleteQuote({ status, signedAt })} onClick={() => setDeleteDialog(true)}>
               Supprimer ce devis
             </Button>
           </span>
