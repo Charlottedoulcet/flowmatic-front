@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { createBrowserRouter } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 import ProtectedLayout from "./ProtectedLayout";
 import HomeRedirect from "./HomeRedirect";
@@ -12,6 +12,7 @@ import QuoteEditPage from "../pages/QuoteEditPage";
 import QuotePreviewPage from "../pages/QuotePreviewPage";
 import SettingsPage from "../pages/SettingsPage";
 import EmployeesPage from "../pages/EmployeesPage";
+import NotFoundPage from "../pages/NotFoundPage";
 
 export const router = createBrowserRouter([
   { path: "/login", element: <PublicRoute><LoginPage /></PublicRoute> },
@@ -70,5 +71,5 @@ export const router = createBrowserRouter([
   },
 
   { path: "/", element: <ProtectedRoute><HomeRedirect /></ProtectedRoute> },
-  { path: "*", element: <Navigate to="/login" replace /> },
+  { path: "*", element: <NotFoundPage /> },
 ]);
