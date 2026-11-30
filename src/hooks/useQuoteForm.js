@@ -6,7 +6,7 @@ import { getErrorMessage } from "../utils/getErrorMessage";
 import { applyServerErrors } from "../utils/applyServerErrors";
 
 // Form paths that display an inline error (server 400 field errors on these are shown under the field).
-const INLINE_ERROR_FIELDS = ["title", "clientName", "destination", "participantCount", "startDate", "endDate", "pricePerPerson", "currency", "clientEmail"];
+const INLINE_ERROR_FIELDS = ["title", "clientName", "destination", "participantCount", "startDate", "endDate", "pricePerPerson", "currency", "clientEmail", "accommodations.*.location", "paymentConditions.*.description", "days.*.date"];
 
 const DEFAULT_VALUES = {
   title: "",

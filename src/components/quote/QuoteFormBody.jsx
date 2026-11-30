@@ -40,9 +40,9 @@ export default function QuoteFormBody({ register, control, errors, setValue, des
 
         <Box>
           <InclusionList fields={inclusionFields} register={register} append={appendInclusion} remove={removeInclusion} />
-          <PaymentConditionList fields={paymentFields} register={register} append={appendPayment} remove={removePayment} />
+          <PaymentConditionList fields={paymentFields} register={register} errors={errors} append={appendPayment} remove={removePayment} />
           <SupplementList fields={supplementFields} register={register} append={appendSupplement} remove={removeSupplement} />
-          <AccommodationList fields={accommodationFields} register={register} append={appendAccommodation} remove={removeAccommodation} />
+          <AccommodationList fields={accommodationFields} register={register} errors={errors} append={appendAccommodation} remove={removeAccommodation} />
         </Box>
 
         <Box sx={{ display: "flex", justifyContent: "space-between", mt: 4, pt: 3, borderTop: "1px solid", borderColor: "divider" }}>
