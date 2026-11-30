@@ -9,6 +9,7 @@ import FormControl from "@mui/material/FormControl";
 import InputLabel from "@mui/material/InputLabel";
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
+import QuoteHistory from "../quote/QuoteHistory";
 import { useSnackbar } from "../../hooks/useSnackbar";
 import { quoteService } from "../../services/quoteService";
 import { ALL_STATUSES, STATUS_TRANSITIONS } from "../../utils/statusConfig";
@@ -45,6 +46,7 @@ export default function StatusChangeDialog({ quote, onChanged, onClose }) {
             ))}
           </Select>
         </FormControl>
+        {quote && <QuoteHistory quoteId={quote.id} refreshKey={quote.status} />}
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} disabled={saving}>Annuler</Button>

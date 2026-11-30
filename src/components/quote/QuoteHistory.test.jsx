@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, it, expect } from "vitest";
 import { server } from "../../test/server";
@@ -54,6 +54,7 @@ describe("QuoteHistory", () => {
 
     rerender(<QuoteHistory quoteId={1} refreshKey="SENT" />);
 
-    expect(await screen.findAllByRole("listitem")).toHaveLength(2);
+    await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(2));
+    expect(calls).toBe(2);
   });
 });
