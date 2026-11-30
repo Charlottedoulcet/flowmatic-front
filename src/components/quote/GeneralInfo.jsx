@@ -51,7 +51,7 @@ export default function GeneralInfo({ register, control, errors }) {
             type="number"
             placeholder="3"
             size="small"
-            {...register("participantCount", { required: "Minimum 1 participant", min: { value: 1, message: "Minimum 1 participant" }, valueAsNumber: true })}
+            {...register("participantCount", { required: "Minimum 1 participant", min: { value: 1, message: "Minimum 1 participant" }, validate: (v) => Number.isInteger(v) || "Le nombre de participants doit être un entier", valueAsNumber: true })}
             error={!!errors.participantCount}
             helperText={errors.participantCount?.message}
             fullWidth

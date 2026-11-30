@@ -185,6 +185,12 @@ describe("QuoteCreatePage French messages instead of browser tooltips", () => {
     expect(quoteService.create).not.toHaveBeenCalled();
   });
 
+  it("rejects a fractional number of participants", async () => {
+    await submitWith(async () => fireEvent.change(screen.getByPlaceholderText("3"), { target: { value: "2.5" } }));
+    expect(await screen.findByText("Le nombre de participants doit être un entier")).toBeInTheDocument();
+    expect(quoteService.create).not.toHaveBeenCalled();
+  });
+
   it("shows a French message for a payment percentage above 100", async () => {
     await submitWith(async (user) => {
       await user.click(screen.getByTitle("Ajouter une condition"));
