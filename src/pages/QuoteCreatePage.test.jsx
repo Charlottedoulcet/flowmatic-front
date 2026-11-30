@@ -112,3 +112,52 @@ describe("QuoteCreatePage fields required by the server", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
+
+describe("QuoteCreatePage client-side rules (same as the server)", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  async function submitWith(over, extra) {
+    const user = userEvent.setup();
+    setup();
+    await fillValid(user, over);
+    if (extra) await extra(user);
+    await user.click(screen.getByRole("button", SUBMIT));
+    return user;
+  }
+
+  it("rejects a price of 0", async () => {
+    await submitWith({ price: "0" });
+    expect(await screen.findByText("Le prix doit être supérieur à 0")).toBeInTheDocument();
+    expect(quoteService.create).not.toHaveBeenCalled();
+  });
+
+  it("rejects a currency that is not 3 uppercase letters", async () => {
+    await submitWith({}, async (user) => {
+      await user.clear(screen.getByPlaceholderText("EUR"));
+      await user.type(screen.getByPlaceholderText("EUR"), "eur");
+    });
+    expect(await screen.findByText("La devise doit contenir 3 lettres majuscules (ex : EUR)")).toBeInTheDocument();
+    expect(quoteService.create).not.toHaveBeenCalled();
+  });
+
+  it("rejects an end date before the start date", async () => {
+    await submitWith({ start: "2026-05-20", end: "2026-05-10" });
+    expect(await screen.findByText("La date de retour doit être postérieure ou égale à la date de départ")).toBeInTheDocument();
+    expect(quoteService.create).not.toHaveBeenCalled();
+  });
+
+  it("accepts an end date equal to the start date", async () => {
+    quoteService.create.mockResolvedValue({ id: 5 });
+    await submitWith({ start: "2026-05-10", end: "2026-05-10" });
+    expect(await screen.findByText("Preview")).toBeInTheDocument();
+  });
+
+  it.each([0, 1])("rejects a negative supplement price (input %i)", async (i) => {
+    await submitWith({}, async (user) => {
+      await user.click(screen.getByTitle("Ajouter un supplément"));
+      fireEvent.change(screen.getAllByPlaceholderText("0")[i], { target: { value: "-5" } });
+    });
+    expect(await screen.findByText("Le prix ne peut pas être négatif")).toBeInTheDocument();
+    expect(quoteService.create).not.toHaveBeenCalled();
+  });
+});

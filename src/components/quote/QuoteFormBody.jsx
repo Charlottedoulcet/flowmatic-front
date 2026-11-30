@@ -41,7 +41,7 @@ export default function QuoteFormBody({ register, control, errors, setValue, des
         <Box>
           <InclusionList fields={inclusionFields} register={register} append={appendInclusion} remove={removeInclusion} />
           <PaymentConditionList fields={paymentFields} register={register} errors={errors} append={appendPayment} remove={removePayment} />
-          <SupplementList fields={supplementFields} register={register} append={appendSupplement} remove={removeSupplement} />
+          <SupplementList fields={supplementFields} register={register} errors={errors} append={appendSupplement} remove={removeSupplement} />
           <AccommodationList fields={accommodationFields} register={register} errors={errors} append={appendAccommodation} remove={removeAccommodation} />
         </Box>
 
