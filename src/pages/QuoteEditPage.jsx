@@ -32,6 +32,8 @@ export default function QuoteEditPage() {
     !submittingRef.current && form.isDirty && !deleting && currentLocation.pathname !== nextLocation.pathname
   );
 
+  const { reset, setActiveDay } = form;
+
   useEffect(() => {
     quoteService
       .getById(id)
@@ -40,12 +42,12 @@ export default function QuoteEditPage() {
           ...quote,
           days: [...(quote.days ?? [])].sort((a, b) => a.dayNumber - b.dayNumber),
         };
-        form.reset(sortedQuote);
-        form.setActiveDay(0);
+        reset(sortedQuote);
+        setActiveDay(0);
       })
       .catch(() => setLoadError("Impossible de charger le devis. Vérifiez l'URL."))
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, reset, setActiveDay]);
 
   async function onSubmit(data) {
     form.setSaving(true);
@@ -90,7 +92,7 @@ export default function QuoteEditPage() {
   }
 
   return (
-    <Box component="form" onSubmit={form.handleSubmit(onSubmit)}>
+    <Box component="form" onSubmit={(e) => form.handleSubmit(onSubmit)(e)}>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Typography variant="h1">Modifier le devis</Typography>
         <Button variant="outlined" color="error" onClick={() => setDeleteDialog(true)}>

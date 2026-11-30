@@ -18,9 +18,7 @@ export default function CoverImage({ setValue, destination, currentImageUrl }) {
   const [showSearch, setShowSearch] = useState(!currentImageUrl);
 
   useEffect(() => {
-    if (destination && destination !== query) {
-      setQuery(destination);
-    }
+    if (destination) setQuery(destination);
   }, [destination]);
 
   async function handleSearch() {
@@ -179,7 +177,7 @@ export default function CoverImage({ setValue, destination, currentImageUrl }) {
                     component="a"
                     href={photo.photographerUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
                     sx={(theme) => ({
                       position: "absolute",
