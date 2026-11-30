@@ -51,6 +51,12 @@ describe("DashboardPage", () => {
     expect(ca).toHaveTextContent(/50\s*USD/);
   });
 
+  it("formats each row price with the row's own currency, EUR when absent", async () => {
+    renderDashboard([q(1, "SENT", { currency: "USD", pricePerPerson: 50 }), q(2, "SENT", { pricePerPerson: 100 })]);
+    expect(await screen.findByText(/50\sUSD/)).toBeInTheDocument();
+    expect(screen.getByText(/100\s€/)).toBeInTheDocument();
+  });
+
   it("shows 0 € revenue when nothing is paid", async () => {
     renderDashboard([q(1, "SENT")]);
     expect((await screen.findByText("CA total")).parentElement).toHaveTextContent(/0\s*€/);

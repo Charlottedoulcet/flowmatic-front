@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { formatDate } from "../../../utils/formatData";
+import { formatDate, formatMoney } from "../../../utils/formatData";
 
 function InfoCell({ label, children }) {
   return (
@@ -43,7 +43,7 @@ export default function PreviewInfoGrid({ quote }) {
 
       <InfoCell label="Prix par personne">
         <Typography sx={{ fontSize: "18px", fontWeight: 700, color: "primary.main" }}>
-          {quote.pricePerPerson?.toLocaleString("fr-FR")} {quote.currency}
+          {quote.pricePerPerson != null && formatMoney(quote.pricePerPerson, quote.currency)}
         </Typography>
       </InfoCell>
 

@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
+import { formatMoney } from "../../../utils/formatData";
 import SectionTitle from "./SectionTitle";
 
 export default function PreviewSupplements({ supplements, currency }) {
@@ -25,7 +26,7 @@ export default function PreviewSupplements({ supplements, currency }) {
           >
             <Typography variant="body2">{sup.description}</Typography>
             <Typography variant="body2" sx={{ fontWeight: 600, ml: 2, flexShrink: 0 }}>
-              {sup.pricePerPerson ? `${sup.pricePerPerson.toLocaleString("fr-FR")} ${sup.currency ?? currency} / pers.` : sup.totalPrice ? `${sup.totalPrice.toLocaleString("fr-FR")} ${sup.currency ?? currency}` : ""}
+              {sup.pricePerPerson ? `${formatMoney(sup.pricePerPerson, sup.currency ?? currency)} / pers.` : sup.totalPrice ? formatMoney(sup.totalPrice, sup.currency ?? currency) : ""}
             </Typography>
           </Box>
         ))}
