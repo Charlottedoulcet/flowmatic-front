@@ -2,20 +2,15 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { http, HttpResponse } from "msw";
-import { setupServer } from "msw/node";
-import { describe, it, expect, beforeAll, afterEach, afterAll } from "vitest";
+import { describe, it, expect } from "vitest";
 import { AuthContext } from "../context/authContext";
+import { server } from "../test/server";
 import DashboardPage from "./DashboardPage";
 
 const q = (id, status, over = {}) => ({
   id, status, referenceNumber: `REF-${id}`, title: `Trip ${id}`, clientName: "C", destination: "D",
   pricePerPerson: 100, createdById: 1, ...over,
 });
-
-const server = setupServer();
-beforeAll(() => server.listen());
-afterEach(() => server.resetHandlers());
-afterAll(() => server.close());
 
 const emptyStats = { total: 0, countByStatus: {}, revenueByCurrency: {} };
 

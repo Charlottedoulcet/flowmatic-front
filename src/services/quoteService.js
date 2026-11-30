@@ -2,8 +2,15 @@ import { api } from "./api"
 
 export const quoteService = {
 
-  getAll: async () => {
-    const response = await api.get("/quotes");
+  // Paged search: { content, page, size, totalElements, totalPages }
+  search: async ({ scope, q, status, page = 0, size = 10 }) => {
+    const response = await api.get("/quotes", { params: { scope, q: q || undefined, status: status || undefined, page, size } });
+    return response.data;
+  },
+
+  // { total, countByStatus, revenueByCurrency }
+  getStats: async (scope = "all") => {
+    const response = await api.get("/quotes/stats", { params: { scope } });
     return response.data;
   },
 
