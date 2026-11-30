@@ -1,0 +1,58 @@
+import { render, screen, act, waitFor } from "@testing-library/react";
+import { RouterProvider, createMemoryRouter } from "react-router-dom";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+
+vi.mock("../services/quoteService", () => ({
+  quoteService: { getById: vi.fn(), update: vi.fn(), delete: vi.fn(), extract: vi.fn() },
+}));
+import { quoteService } from "../services/quoteService";
+import QuoteEditPage from "./QuoteEditPage";
+
+const quote = (over = {}) => ({ id: 1, title: "Voyage", status: "PENDING", days: [], ...over });
+
+function setup(initial = "/quotes/1/edit") {
+  const router = createMemoryRouter([{ path: "/quotes/:id/edit", element: <QuoteEditPage /> }], { initialEntries: [initial] });
+  render(<RouterProvider router={router} />);
+  return router;
+}
+
+describe("QuoteEditPage", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("shows the form for an editable quote", async () => {
+    quoteService.getById.mockResolvedValue(quote({ status: "SENT" }));
+    setup();
+    expect(await screen.findByRole("button", { name: "Enregistrer les modifications" })).toBeInTheDocument();
+  });
+
+  it("locks a SIGNED quote: message, no form, delete disabled", async () => {
+    quoteService.getById.mockResolvedValue(quote({ status: "SIGNED" }));
+    setup();
+    expect(await screen.findByText("Un devis signé ne peut plus être modifié")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enregistrer les modifications" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Supprimer ce devis" })).toBeDisabled();
+  });
+
+  it("locks a CANCELLED quote for edit but still allows delete", async () => {
+    quoteService.getById.mockResolvedValue(quote({ status: "CANCELLED" }));
+    setup();
+    expect(await screen.findByText("Un devis annulé ne peut plus être modifié")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enregistrer les modifications" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Supprimer ce devis" })).toBeEnabled();
+  });
+
+  it("ignores a stale response when the id changes", async () => {
+    let resolveOld;
+    quoteService.getById
+      .mockReturnValueOnce(new Promise((r) => (resolveOld = r)))
+      .mockResolvedValueOnce(quote({ id: 2, title: "Newer" }));
+    const router = setup("/quotes/1/edit");
+    await act(() => router.navigate("/quotes/2/edit"));
+    expect(await screen.findByDisplayValue("Newer")).toBeInTheDocument();
+
+    await act(async () => resolveOld(quote({ id: 1, title: "Older" })));
+
+    await waitFor(() => expect(screen.queryByDisplayValue("Older")).not.toBeInTheDocument());
+    expect(screen.getByDisplayValue("Newer")).toBeInTheDocument();
+  });
+});

@@ -10,11 +10,13 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Snackbar from "@mui/material/Snackbar";
+import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 
 import QuoteFormBody from "../components/quote/QuoteFormBody";
 import { useQuoteForm } from "../hooks/useQuoteForm";
 import { quoteService } from "../services/quoteService";
+import { canDeleteQuote, deleteBlockedReason, editBlockedReason } from "../utils/quoteRules";
 
 export default function QuoteEditPage() {
   const { id } = useParams();
@@ -25,6 +27,7 @@ export default function QuoteEditPage() {
   const [loadError, setLoadError] = useState(null);
   const [deleteDialog, setDeleteDialog] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [status, setStatus] = useState(null);
 
   const submittingRef = useRef(false);
 
@@ -33,9 +36,12 @@ export default function QuoteEditPage() {
   );
 
   useEffect(() => {
+    let cancelled = false;
     quoteService
       .getById(id)
       .then((quote) => {
+        if (cancelled) return;
+        setStatus(quote.status);
         const sortedQuote = {
           ...quote,
           days: [...(quote.days ?? [])].sort((a, b) => a.dayNumber - b.dayNumber),
@@ -43,8 +49,11 @@ export default function QuoteEditPage() {
         form.reset(sortedQuote);
         form.setActiveDay(0);
       })
-      .catch(() => setLoadError("Impossible de charger le devis. Vérifiez l'URL."))
-      .finally(() => setLoading(false));
+      .catch(() => !cancelled && setLoadError("Impossible de charger le devis. Vérifiez l'URL."))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
 
   async function onSubmit(data) {
@@ -89,21 +98,32 @@ export default function QuoteEditPage() {
     );
   }
 
+  const lockedReason = editBlockedReason(status);
+  const deleteReason = deleteBlockedReason(status);
+
   return (
     <Box component="form" onSubmit={form.handleSubmit(onSubmit)}>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 3 }}>
         <Typography variant="h1">Modifier le devis</Typography>
-        <Button variant="outlined" color="error" onClick={() => setDeleteDialog(true)}>
-          Supprimer ce devis
-        </Button>
+        <Tooltip title={deleteReason ?? ""}>
+          <span>
+            <Button variant="outlined" color="error" disabled={!canDeleteQuote(status)} onClick={() => setDeleteDialog(true)}>
+              Supprimer ce devis
+            </Button>
+          </span>
+        </Tooltip>
       </Box>
 
-      <QuoteFormBody
-        {...form}
-        pdfSubtitle="— ou modifier les champs ci-dessous —"
-        submitLabel="Enregistrer les modifications"
-        onDelete={() => setDeleteDialog(true)}
-      />
+      {lockedReason ? (
+        <Alert severity="info">{lockedReason}</Alert>
+      ) : (
+        <QuoteFormBody
+          {...form}
+          pdfSubtitle="— ou modifier les champs ci-dessous —"
+          submitLabel="Enregistrer les modifications"
+          onDelete={() => setDeleteDialog(true)}
+        />
+      )}
 
       <Dialog open={deleteDialog} onClose={() => setDeleteDialog(false)} maxWidth="xs" fullWidth>
         <DialogTitle sx={{ color: "text.primary" }}>Supprimer ce devis ?</DialogTitle>
