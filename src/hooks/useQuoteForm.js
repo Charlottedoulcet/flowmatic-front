@@ -44,7 +44,8 @@ export function useQuoteForm() {
     setExtracting(true);
     try {
       const extracted = await quoteService.extract(file);
-      reset(extracted);
+      // keepDefaultValues: extracted data must count as unsaved changes (isDirty) so useBlocker warns
+      reset(extracted, { keepDefaultValues: true });
       setActiveDay(0);
       showSuccess("PDF extrait avec succès ! Vérifiez les données.");
     } catch (err) {
