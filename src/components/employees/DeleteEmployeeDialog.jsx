@@ -8,6 +8,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import Typography from "@mui/material/Typography";
 import { useSnackbar } from "../../hooks/useSnackbar";
 import { userService } from "../../services/userService";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export default function DeleteEmployeeDialog({ employeeId, onDeleted, onClose }) {
   const [deleting, setDeleting] = useState(false);
@@ -19,8 +20,7 @@ export default function DeleteEmployeeDialog({ employeeId, onDeleted, onClose })
       await userService.delete(employeeId);
       onDeleted(employeeId);
     } catch (err) {
-      const msg = err.response?.data?.message ?? "Impossible de supprimer l'employé";
-      showError(msg);
+      showError(getErrorMessage(err));
     } finally {
       setDeleting(false);
     }

@@ -12,6 +12,7 @@ import Paper from "@mui/material/Paper";
 import Grid from "@mui/material/Grid";
 import { useAuth } from "../context/useAuth";
 import { authService } from "../services/authService";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 export default function RegisterPage() {
   const { login } = useAuth();
@@ -38,7 +39,7 @@ export default function RegisterPage() {
       } else if (err.response?.status === 400) {
         setError("Données invalides. Vérifiez le formulaire.");
       } else {
-        setError("Une erreur est survenue. Réessayez.");
+        setError(getErrorMessage(err));
       }
     } finally {
       setLoading(false);
