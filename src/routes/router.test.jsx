@@ -56,6 +56,8 @@ describe("router redirects", () => {
   it.each([true, false])("shows a French 404 on an unknown path without redirecting (authenticated=%s)", async (authenticated) => {
     await visit("/nonexistent-xyz", { authenticated });
     expect(await screen.findByText("Page introuvable")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Page introuvable" })).toBeInTheDocument();
+    expect(screen.getByText(/Pas de panique/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Retour à l'accueil" })).toHaveAttribute("href", "/");
     expect(router.state.location.pathname).toBe("/nonexistent-xyz");
   });

@@ -41,7 +41,7 @@ export default function EmployeesPage() {
   if (loading)
     return (
       <Box sx={{ display: "flex", justifyContent: "center", mt: 8 }}>
-        <CircularProgress />
+        <CircularProgress aria-label="Chargement" />
       </Box>
     );
   if (error)
@@ -60,7 +60,7 @@ export default function EmployeesPage() {
         </Button>
       </Box>
 
-      <EmployeeTable employees={employees} currentUserId={user?.id} onEdit={setFormTarget} onDelete={setDeleteTarget} />
+      <EmployeeTable employees={employees} currentUserId={user?.id} onAdd={() => setFormTarget(null)} onEdit={setFormTarget} onDelete={setDeleteTarget} />
 
       <EmployeeFormDialog open={formTarget !== undefined} employee={formTarget ?? null} onSaved={handleSaved} onClose={() => setFormTarget(undefined)} />
 
