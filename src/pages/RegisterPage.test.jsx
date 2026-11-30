@@ -52,3 +52,20 @@ describe("RegisterPage validation", () => {
     expect(authService.register).toHaveBeenCalled();
   });
 });
+
+describe("RegisterPage server errors", () => {
+  it("shows a server field error under the field, without the technical path", async () => {
+    authService.register.mockRejectedValue({ response: { status: 400, data: { message: "email: Adresse email invalide côté serveur" } } });
+    setup();
+    await fillAndSubmit();
+    expect(await screen.findByText("Adresse email invalide côté serveur")).toBeInTheDocument();
+    expect(screen.queryByText(/email:/)).not.toBeInTheDocument();
+  });
+
+  it("keeps the dedicated message for a duplicate email (409)", async () => {
+    authService.register.mockRejectedValue({ response: { status: 409, data: {} } });
+    setup();
+    await fillAndSubmit();
+    expect(await screen.findByText("Cette adresse email est déjà utilisée.")).toBeInTheDocument();
+  });
+});

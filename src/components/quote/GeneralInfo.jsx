@@ -106,7 +106,7 @@ export default function GeneralInfo({ register, control, errors }) {
             size="small"
             {...register("pricePerPerson", { required: true, valueAsNumber: true })}
             error={!!errors.pricePerPerson}
-            helperText={errors.pricePerPerson && "Le prix est obligatoire"}
+            helperText={errors.pricePerPerson && (errors.pricePerPerson.message || "Le prix est obligatoire")}
             fullWidth
             sx={{
               "& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button": { display: "none" },
@@ -120,6 +120,8 @@ export default function GeneralInfo({ register, control, errors }) {
             placeholder="EUR"
             size="small"
             {...register("currency")}
+            error={!!errors.currency}
+            helperText={errors.currency?.message}
             fullWidth
           />
         </Box>
@@ -130,6 +132,8 @@ export default function GeneralInfo({ register, control, errors }) {
             placeholder="ex: anna@email.com"
             size="small"
             {...register("clientEmail")}
+            error={!!errors.clientEmail}
+            helperText={errors.clientEmail?.message}
             fullWidth
           />
         </Box>

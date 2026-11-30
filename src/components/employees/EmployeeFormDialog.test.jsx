@@ -46,3 +46,15 @@ describe("EmployeeFormDialog validation", () => {
     expect(userService.create).not.toHaveBeenCalled();
   });
 });
+
+describe("EmployeeFormDialog server errors", () => {
+  it("shows a server field error under the field and no raw toast", async () => {
+    userService.create.mockRejectedValue({ response: { status: 400, data: { message: "email: Email déjà utilisé ailleurs" } } });
+    const user = userEvent.setup();
+    setup();
+    await fill(user, "longenough1");
+    await user.click(screen.getByRole("button", { name: "Créer l'employé" }));
+    expect(await screen.findByText("Email déjà utilisé ailleurs")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});

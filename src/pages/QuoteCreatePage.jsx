@@ -12,7 +12,6 @@ import Typography from "@mui/material/Typography";
 import QuoteFormBody from "../components/quote/QuoteFormBody";
 import { useQuoteForm } from "../hooks/useQuoteForm";
 import { quoteService } from "../services/quoteService";
-import { getErrorMessage } from "../utils/getErrorMessage";
 
 export default function QuoteCreatePage() {
   const navigate = useNavigate();
@@ -30,7 +29,7 @@ export default function QuoteCreatePage() {
       submittingRef.current = true;
       navigate(`/quotes/${created.id}/preview`);
     } catch (err) {
-      form.showError(getErrorMessage(err));
+      form.handleServerError(err);
       form.setSaving(false);
     }
   }

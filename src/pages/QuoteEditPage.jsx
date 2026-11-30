@@ -75,7 +75,7 @@ export default function QuoteEditPage() {
       submittingRef.current = true;
       navigate(`/quotes/${updated.id}/preview`);
     } catch (err) {
-      form.showError(getErrorMessage(err));
+      form.handleServerError(err);
       form.setSaving(false);
     }
   }

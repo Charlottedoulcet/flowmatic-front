@@ -18,7 +18,7 @@ import { useSnackbar } from "../../hooks/useSnackbar";
 import { userService } from "../../services/userService";
 import FormLabel from "../shared/FormLabel";
 import RoleChangedDialog from "./RoleChangedDialog";
-import { getErrorMessage } from "../../utils/getErrorMessage";
+import { applyServerErrors } from "../../utils/applyServerErrors";
 import { PASSWORD_RULES } from "../../utils/formRules";
 
 const DEFAULTS = { firstName: "", lastName: "", email: "", password: "", roles: ["EMPLOYEE"] };
@@ -36,6 +36,7 @@ export default function EmployeeFormDialog({ open, employee, onSaved, onClose })
     reset,
     watch,
     setValue,
+    setError,
     formState: { errors },
   } = useForm({ defaultValues: DEFAULTS });
 
@@ -84,7 +85,8 @@ export default function EmployeeFormDialog({ open, employee, onSaved, onClose })
         onSaved(created);
       }
     } catch (err) {
-      showError(getErrorMessage(err));
+      const msg = applyServerErrors(err, setError, ["firstName", "lastName", "email", "password"]);
+      if (msg) showError(msg);
     } finally {
       setSaving(false);
     }

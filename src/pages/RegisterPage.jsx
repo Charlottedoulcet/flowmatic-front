@@ -12,7 +12,7 @@ import Paper from "@mui/material/Paper";
 import Grid from "@mui/material/Grid";
 import { useAuth } from "../context/useAuth";
 import { authService } from "../services/authService";
-import { getErrorMessage } from "../utils/getErrorMessage";
+import { applyServerErrors } from "../utils/applyServerErrors";
 import { PASSWORD_RULES } from "../utils/formRules";
 
 export default function RegisterPage() {
@@ -24,6 +24,7 @@ export default function RegisterPage() {
   const {
     register,
     handleSubmit,
+    setError: setFieldError,
     formState: { errors },
   } = useForm();
 
@@ -37,10 +38,9 @@ export default function RegisterPage() {
     } catch (err) {
       if (err.response?.status === 409) {
         setError("Cette adresse email est déjà utilisée.");
-      } else if (err.response?.status === 400) {
-        setError("Données invalides. Vérifiez le formulaire.");
       } else {
-        setError(getErrorMessage(err));
+        const msg = applyServerErrors(err, setFieldError, ["agencyName", "firstName", "lastName", "email", "password"]);
+        if (msg) setError(msg);
       }
     } finally {
       setLoading(false);
