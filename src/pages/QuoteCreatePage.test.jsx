@@ -223,3 +223,54 @@ describe("QuoteCreatePage price label", () => {
     expect(screen.getByText("Prix par personne *")).toBeInTheDocument();
   });
 });
+
+describe("QuoteCreatePage supplement currency", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  async function submitWithSupplement(user, { currency, changeTo }) {
+    quoteService.create.mockResolvedValue({ id: 1 });
+    setup();
+    await fillValid(user);
+    const field = screen.getByPlaceholderText("EUR");
+    await user.clear(field);
+    await user.type(field, currency);
+    await user.click(screen.getByTitle("Ajouter un supplément"));
+    if (changeTo) {
+      await user.clear(field);
+      await user.type(field, changeTo);
+    }
+    await user.click(screen.getByRole("button", SUBMIT));
+    return quoteService.create.mock.calls[0]?.[0];
+  }
+
+  it("saves a new supplement in the quote currency", async () => {
+    const payload = await submitWithSupplement(userEvent.setup(), { currency: "USD" });
+    expect(payload.supplements[0].currency).toBe("USD");
+  });
+
+  it("makes existing supplements follow a currency changed afterwards", async () => {
+    const payload = await submitWithSupplement(userEvent.setup(), { currency: "USD", changeTo: "GBP" });
+    expect(payload.supplements[0].currency).toBe("GBP");
+  });
+});
+
+describe("QuoteCreatePage after PDF extraction without supplements", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("still submits when the extracted data has no supplements", async () => {
+    quoteService.create.mockResolvedValue({ id: 1 });
+    quoteService.extract.mockResolvedValue({
+      title: "Voyage", clientName: "Anna", destination: "Guatemala", participantCount: 1,
+      startDate: "2026-05-10", endDate: "2026-05-20", pricePerPerson: 1000, currency: "USD",
+    });
+    const user = userEvent.setup();
+    setup();
+    await user.upload(document.querySelector("input[type=file]"), new File(["x"], "q.pdf", { type: "application/pdf" }));
+    await user.click(screen.getByRole("button", { name: /Extraire les données/ }));
+    await screen.findByDisplayValue("Voyage");
+    await user.click(screen.getByRole("button", SUBMIT));
+
+    expect(quoteService.create).toHaveBeenCalledTimes(1);
+    expect(quoteService.create.mock.calls[0][0].supplements).toEqual([]);
+  });
+});

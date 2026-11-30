@@ -33,8 +33,14 @@ export function useQuoteForm() {
   const [saving, setSaving] = useState(false);
   const { showSuccess, showError, SnackbarComponent } = useSnackbar();
 
-  const { register, control, handleSubmit, reset, watch, setValue, setError, formState: { errors, isDirty } } =
+  const { register, control, handleSubmit: rhfHandleSubmit, reset, watch, setValue, setError, formState: { errors, isDirty } } =
     useForm({ defaultValues: DEFAULT_VALUES });
+
+  // Supplements are always saved in the quote currency (single source: the Devise field).
+  const handleSubmit = (onValid) =>
+    rhfHandleSubmit((data) =>
+      onValid({ ...data, supplements: (data.supplements ?? []).map((s) => ({ ...s, currency: data.currency })) }),
+    );
 
   const destination = watch("destination");
   const coverImageUrl = watch("coverImageUrl");
