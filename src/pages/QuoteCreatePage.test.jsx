@@ -223,3 +223,33 @@ describe("QuoteCreatePage price label", () => {
     expect(screen.getByText("Prix par personne *")).toBeInTheDocument();
   });
 });
+
+describe("QuoteCreatePage supplement currency", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  async function submitWithSupplement(user, { currency, changeTo }) {
+    quoteService.create.mockResolvedValue({ id: 1 });
+    setup();
+    await fillValid(user);
+    const field = screen.getByPlaceholderText("EUR");
+    await user.clear(field);
+    await user.type(field, currency);
+    await user.click(screen.getByTitle("Ajouter un supplément"));
+    if (changeTo) {
+      await user.clear(field);
+      await user.type(field, changeTo);
+    }
+    await user.click(screen.getByRole("button", SUBMIT));
+    return quoteService.create.mock.calls[0]?.[0];
+  }
+
+  it("saves a new supplement in the quote currency", async () => {
+    const payload = await submitWithSupplement(userEvent.setup(), { currency: "USD" });
+    expect(payload.supplements[0].currency).toBe("USD");
+  });
+
+  it("makes existing supplements follow a currency changed afterwards", async () => {
+    const payload = await submitWithSupplement(userEvent.setup(), { currency: "USD", changeTo: "GBP" });
+    expect(payload.supplements[0].currency).toBe("GBP");
+  });
+});
