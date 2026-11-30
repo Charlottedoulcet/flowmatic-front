@@ -1,4 +1,5 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
@@ -16,25 +17,136 @@ beforeAll(() => server.listen());
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-function renderDashboard(quotes) {
-  server.use(http.get("*/quotes", () => HttpResponse.json(quotes)));
+const emptyStats = { total: 0, countByStatus: {}, revenueByCurrency: {} };
+
+function renderDashboard(quotes, { stats = { ...emptyStats, total: quotes.length }, totalPages = 1 } = {}) {
+  const requests = [];
+  const statsRequests = [];
+  server.use(
+    http.get("*/quotes/stats", ({ request }) => {
+      statsRequests.push(new URL(request.url).searchParams);
+      return HttpResponse.json(stats);
+    }),
+    http.get("*/quotes", ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      requests.push(params);
+      return HttpResponse.json({
+        content: quotes, page: Number(params.get("page")), size: 10, totalElements: quotes.length, totalPages,
+      });
+    }),
+  );
   render(
     <AuthContext.Provider value={{ user: { id: 1 } }}>
       <MemoryRouter><DashboardPage /></MemoryRouter>
     </AuthContext.Provider>,
   );
+  return { requests, statsRequests, last: () => requests[requests.length - 1] };
 }
 
 describe("DashboardPage", () => {
-  it("computes CA total as price x participantCount for PAID quotes", async () => {
-    renderDashboard([q(1, "PAID", { participantCount: 3 }), q(2, "SENT", { participantCount: 5 })]);
-    const card = (await screen.findByText("CA total")).parentElement;
-    expect(card).toHaveTextContent(/300\s*€/);
+  it("shows the stat cards from the stats endpoint, revenue per currency", async () => {
+    renderDashboard([q(1, "SENT")], {
+      stats: { total: 12, countByStatus: { PENDING: 4, SIGNED: 3 }, revenueByCurrency: { EUR: 1200, USD: 50 } },
+    });
+    expect((await screen.findByText("Total devis")).parentElement).toHaveTextContent("12");
+    expect(screen.getByText("En attente").parentElement).toHaveTextContent("4");
+    expect(screen.getByText("Signés").parentElement).toHaveTextContent("3");
+    const ca = screen.getByText("CA total").parentElement;
+    expect(ca).toHaveTextContent(/1\s?200\s*€/);
+    expect(ca).toHaveTextContent(/50\s*USD/);
   });
 
-  it("falls back to 1 participant when participantCount is missing", async () => {
-    renderDashboard([q(1, "PAID")]);
-    expect((await screen.findByText("CA total")).parentElement).toHaveTextContent(/100\s*€/);
+  it("shows 0 € revenue when nothing is paid", async () => {
+    renderDashboard([q(1, "SENT")]);
+    expect((await screen.findByText("CA total")).parentElement).toHaveTextContent(/0\s*€/);
+  });
+
+  it("loads my quotes first page by default, and stats for the whole agency", async () => {
+    const { requests, statsRequests } = renderDashboard([q(1, "SENT")]);
+    await screen.findByText("REF-1");
+    expect(requests[0].get("scope")).toBe("mine");
+    expect(requests[0].get("page")).toBe("0");
+    expect(requests[0].get("size")).toBe("10");
+    expect(statsRequests[0].get("scope")).toBe("all");
+  });
+
+  it("asks for every agency quote when switching to Tous les devis", async () => {
+    const user = userEvent.setup();
+    const { last } = renderDashboard([q(1, "SENT")]);
+    await screen.findByText("REF-1");
+    await user.click(screen.getByRole("button", { name: "Tous les devis" }));
+    await waitFor(() => expect(last().get("scope")).toBe("all"));
+  });
+
+  it("debounces the search: one request with the full text, back to page 0", async () => {
+    const user = userEvent.setup();
+    const { requests, last } = renderDashboard([q(1, "SENT")], { totalPages: 3 });
+    await screen.findByText("REF-1");
+    await user.click(screen.getByRole("button", { name: "Aller à la page 2" }));
+    await waitFor(() => expect(last().get("page")).toBe("1"));
+    const before = requests.length;
+    await user.type(screen.getByRole("textbox", { name: "Rechercher un devis" }), "paris");
+    await waitFor(() => expect(last().get("q")).toBe("paris"));
+    expect(last().get("page")).toBe("0");
+    expect(requests.length).toBe(before + 1);
+  });
+
+  it("filters by status with French labels", async () => {
+    const user = userEvent.setup();
+    const { last } = renderDashboard([q(1, "SENT")]);
+    await screen.findByText("REF-1");
+    await user.click(screen.getByRole("combobox", { name: "Statut" }));
+    await user.click(screen.getByRole("option", { name: "Signé" }));
+    await waitFor(() => expect(last().get("status")).toBe("SIGNED"));
+  });
+
+  it("paginates with French labels and hides pagination when there is a single page", async () => {
+    const user = userEvent.setup();
+    const { last } = renderDashboard([q(1, "SENT")], { totalPages: 3 });
+    await screen.findByText("REF-1");
+    await user.click(screen.getByRole("button", { name: "Page suivante" }));
+    await waitFor(() => expect(last().get("page")).toBe("1"));
+  });
+
+  it("shows no pagination for a single page", async () => {
+    renderDashboard([q(1, "SENT")], { totalPages: 1 });
+    await screen.findByText("REF-1");
+    expect(screen.queryByRole("button", { name: "Page suivante" })).not.toBeInTheDocument();
+  });
+
+  it("says there is no quote yet when the agency has none", async () => {
+    renderDashboard([], { stats: emptyStats });
+    expect(await screen.findByText("Aucun devis pour l'instant")).toBeInTheDocument();
+  });
+
+  it("says nothing matches (not 'no quote yet') when a search finds nothing", async () => {
+    const user = userEvent.setup();
+    renderDashboard([], { stats: { ...emptyStats, total: 5 } });
+    expect(await screen.findByText("Aucun devis ne correspond à ce filtre.")).toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: "Rechercher un devis" }), "zzz");
+    expect(await screen.findByText("Aucun devis ne correspond à ce filtre.")).toBeInTheDocument();
+    expect(screen.queryByText("Aucun devis pour l'instant")).not.toBeInTheDocument();
+  });
+
+  it("keeps the search box mounted (and focused) while results reload", async () => {
+    const user = userEvent.setup();
+    const { last } = renderDashboard([q(1, "SENT")]);
+    await screen.findByText("REF-1");
+    const box = screen.getByRole("textbox", { name: "Rechercher un devis" });
+    await user.type(box, "ab");
+    await waitFor(() => expect(last().get("q")).toBe("ab"));
+    expect(box).toHaveFocus();
+  });
+
+  it("refreshes list and stats after a quote is deleted", async () => {
+    const user = userEvent.setup();
+    server.use(http.delete("*/quotes/1", () => new HttpResponse(null, { status: 204 })));
+    const { requests, statsRequests } = renderDashboard([q(1, "SENT")]);
+    await screen.findByText("REF-1");
+    await user.click(screen.getByRole("button", { name: "Supprimer" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Supprimer" }));
+    await waitFor(() => expect(requests.length).toBe(2));
+    expect(statsRequests.length).toBe(2);
   });
 
   it.each([
