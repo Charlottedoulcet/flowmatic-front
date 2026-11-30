@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import ProtectedRoute from "./ProtectedRoute";
 import ProtectedLayout from "./ProtectedLayout";
+import PublicRoute from "./PublicRoute";
 import RoleRoute from "./RoleRoute";
 import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
@@ -12,8 +13,8 @@ import SettingsPage from "../pages/SettingsPage";
 import EmployeesPage from "../pages/EmployeesPage";
 
 export const router = createBrowserRouter([
-  { path: "/login", element: <LoginPage /> },
-  { path: "/register", element: <RegisterPage /> },
+  { path: "/login", element: <PublicRoute><LoginPage /></PublicRoute> },
+  { path: "/register", element: <PublicRoute><RegisterPage /></PublicRoute> },
 
   {
     element: (
@@ -67,6 +68,6 @@ export const router = createBrowserRouter([
     ),
   },
 
-  { path: "/", element: <Navigate to="/login" replace /> },
+  { path: "/", element: <ProtectedRoute><Navigate to="/dashboard" replace /></ProtectedRoute> },
   { path: "*", element: <Navigate to="/login" replace /> },
 ]);
