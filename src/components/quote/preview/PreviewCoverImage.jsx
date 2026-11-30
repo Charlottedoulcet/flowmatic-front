@@ -2,7 +2,11 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { alpha } from "@mui/material/styles";
 
+// Only plain http(s) URLs without quotes, parentheses, spaces or backslashes can enter a CSS url().
+const SAFE_URL = /^https?:\/\/[^\s"'()\\]+$/;
+
 export default function PreviewCoverImage({ agency, quote }) {
+  const coverUrl = SAFE_URL.test(quote.coverImageUrl ?? "") ? quote.coverImageUrl : null;
   const duration = quote.startDate && quote.endDate ? Math.round((new Date(quote.endDate) - new Date(quote.startDate)) / (1000 * 60 * 60 * 24)) + 1 : null;
 
   return (
@@ -13,7 +17,7 @@ export default function PreviewCoverImage({ agency, quote }) {
         position: "relative",
         height: { xs: 240, sm: 300 },
         bgcolor: "text.disabled",
-        backgroundImage: quote.coverImageUrl ? `url(${quote.coverImageUrl})` : "none",
+        backgroundImage: coverUrl ? `url("${coverUrl}")` : "none",
         backgroundSize: "cover",
         backgroundPosition: "center",
         printColorAdjust: "exact",
