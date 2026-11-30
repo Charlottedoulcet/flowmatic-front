@@ -29,4 +29,12 @@ describe("EmployeeTable", () => {
     await userEvent.click(others[0]);
     expect(onDelete).toHaveBeenCalledWith(2);
   });
+
+  it("shows a helpful empty state with an add action when there are no employees", async () => {
+    const onAdd = vi.fn();
+    render(<EmployeeTable employees={[]} onAdd={onAdd} onEdit={vi.fn()} onDelete={vi.fn()} />);
+    expect(screen.getByText("Aucun employé pour le moment")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Ajouter un employé" }));
+    expect(onAdd).toHaveBeenCalled();
+  });
 });

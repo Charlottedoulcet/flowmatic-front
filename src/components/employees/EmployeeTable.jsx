@@ -9,6 +9,9 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
+import AddIcon from "@mui/icons-material/Add";
+import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
+import EmptyState from "../shared/EmptyState";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 
@@ -21,11 +24,16 @@ function formatRole(roles) {
   return labels.join(", ") || "—";
 }
 
-export default function EmployeeTable({ employees, currentUserId, onEdit, onDelete }) {
+export default function EmployeeTable({ employees, currentUserId, onAdd, onEdit, onDelete }) {
   if (employees.length === 0) {
     return (
-      <Paper sx={{ borderRadius: 2, py: 8, textAlign: "center" }}>
-        <Typography color="text.secondary">Aucun employé pour le moment.</Typography>
+      <Paper sx={{ borderRadius: 2 }}>
+        <EmptyState
+          icon={GroupOutlinedIcon}
+          title="Aucun employé pour le moment"
+          description="Invitez vos collègues pour qu'ils puissent créer et suivre des devis."
+          action={{ label: "Ajouter un employé", startIcon: <AddIcon />, onClick: onAdd }}
+        />
       </Paper>
     );
   }
