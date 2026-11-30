@@ -14,6 +14,7 @@ import { quoteService } from "../services/quoteService";
 import { getErrorMessage } from "../utils/getErrorMessage";
 
 import PreviewTopbar from "../components/quote/preview/PreviewTopBar";
+import ShareDialog from "../components/quote/share/ShareDialog";
 import QuoteDocument from "../components/quote/preview/QuoteDocument";
 
 export default function QuotePreviewPage() {
@@ -25,6 +26,7 @@ export default function QuotePreviewPage() {
   const [agency, setAgency] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [shareOpen, setShareOpen] = useState(false);
   const [brandingFailed, setBrandingFailed] = useState(false);
 
   useEffect(() => {
@@ -71,7 +73,7 @@ export default function QuotePreviewPage() {
     <ThemeProvider theme={previewTheme}>
       <Box component="main" sx={{ bgcolor: "background.default", minHeight: "100vh", "@media print": { bgcolor: "transparent " } }}>
         <ThemeProvider theme={baseTheme}>
-          <PreviewTopbar status={quote.status} showEdit={hasRole("EMPLOYEE")} onBack={() => navigate("/dashboard")} onEdit={() => navigate(`/quotes/${id}/edit`)} />
+          <PreviewTopbar status={quote.status} showEdit={hasRole("EMPLOYEE")} onShare={hasRole("EMPLOYEE") ? () => setShareOpen(true) : undefined} onBack={() => navigate("/dashboard")} onEdit={() => navigate(`/quotes/${id}/edit`)} />
         </ThemeProvider>
 
         {brandingFailed && (
@@ -81,6 +83,11 @@ export default function QuotePreviewPage() {
         )}
 
         <QuoteDocument agency={agency} quote={quote} />
+        {hasRole("EMPLOYEE") && (
+          <ThemeProvider theme={baseTheme}>
+            <ShareDialog quoteId={quote.id} open={shareOpen} onClose={() => setShareOpen(false)} />
+          </ThemeProvider>
+        )}
       </Box>
     </ThemeProvider>
   );
