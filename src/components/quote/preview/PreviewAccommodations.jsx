@@ -11,10 +11,11 @@ export default function PreviewAccommodations({ accommodations }) {
       <SectionTitle>Vos hébergements</SectionTitle>
       {accommodations.map((acc, index) => (
         <Paper key={index} sx={{ mb: 1.5, overflow: "hidden" }}>
-          <Box sx={{ p: 2.5, display: "flex", gap: 2.5 }}>
+          <Box sx={{ p: { xs: 1.5, sm: 2.5 }, display: "flex", gap: { xs: 1.5, sm: 2.5 } }}>
             <Box
               sx={{
-                width: 120,
+                width: { xs: 88, sm: 120 },
+                textAlign: "center",
                 height: 80,
                 bgcolor: "background.default",
                 borderRadius: 1,
@@ -25,11 +26,11 @@ export default function PreviewAccommodations({ accommodations }) {
               }}
             >
               <Typography variant="body2" sx={{ color: "text.disabled" }}>
-                Photo
+                Photo à venir
               </Typography>
             </Box>
 
-            <Box>
+            <Box sx={{ minWidth: 0 }}>
               <Typography sx={{ fontWeight: 700, fontSize: "15px" }}>
                 {acc.name}{" "}
                 {(acc.rating || acc.location) && (
