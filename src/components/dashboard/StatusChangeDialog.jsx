@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import Dialog from "@mui/material/Dialog";
@@ -11,17 +11,15 @@ import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
 import { useSnackbar } from "../../hooks/useSnackbar";
 import { quoteService } from "../../services/quoteService";
-import { ALL_STATUSES } from "../../utils/statusConfig";
+import { ALL_STATUSES, STATUS_TRANSITIONS } from "../../utils/statusConfig";
 import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export default function StatusChangeDialog({ quote, onChanged, onClose }) {
-  const [selected, setSelected] = useState("");
+  // The pick is tied to a quote id, so a new quote prop never keeps a stale, out-of-range value.
+  const [picked, setPicked] = useState(null);
+  const selected = picked && picked.id === quote?.id ? picked.status : (quote?.status ?? "");
   const [saving, setSaving] = useState(false);
   const { showError, SnackbarComponent } = useSnackbar();
-
-  useEffect(() => {
-    if (quote) setSelected(quote.status);
-  }, [quote]);
 
   async function handleConfirm() {
     setSaving(true);
@@ -41,8 +39,8 @@ export default function StatusChangeDialog({ quote, onChanged, onClose }) {
       <DialogContent>
         <FormControl fullWidth sx={{ mt: 1 }}>
           <InputLabel>Nouveau statut</InputLabel>
-          <Select value={selected} label="Nouveau statut" onChange={(e) => setSelected(e.target.value)}>
-            {ALL_STATUSES.map((s) => (
+          <Select value={selected} label="Nouveau statut" onChange={(e) => setPicked({ id: quote.id, status: e.target.value })}>
+            {ALL_STATUSES.filter((s) => s.value === quote?.status || STATUS_TRANSITIONS[quote?.status]?.includes(s.value)).map((s) => (
               <MenuItem key={s.value} value={s.value}>{s.label}</MenuItem>
             ))}
           </Select>

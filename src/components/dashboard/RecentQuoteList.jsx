@@ -17,6 +17,10 @@ import EditIcon from "@mui/icons-material/Edit";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import StatusChip from "../shared/StatusChip";
+import { canDeleteQuote, canEditQuote, deleteBlockedReason, editBlockedReason } from "../../utils/quoteRules";
+import { STATUS_TRANSITIONS } from "../../utils/statusConfig";
+
+const isFinal = (status) => !STATUS_TRANSITIONS[status]?.length;
 
 export default function RecentQuotesList({ quotes, userId, onStatusChange, onView, onEdit, onDelete, onAddNew }) {
   const [filter, setFilter] = useState("mine");
@@ -90,20 +94,26 @@ export default function RecentQuotesList({ quotes, userId, onStatusChange, onVie
                           <VisibilityIcon fontSize="small" />
                         </IconButton>
                       </Tooltip>
-                      <Tooltip title="Modifier">
-                        <IconButton size="small" onClick={() => onEdit(quote.id)}>
-                          <EditIcon fontSize="small" />
-                        </IconButton>
+                      <Tooltip title={editBlockedReason(quote.status) ?? "Modifier"}>
+                        <span tabIndex={canEditQuote(quote.status) ? undefined : 0}>
+                          <IconButton size="small" aria-label="Modifier" disabled={!canEditQuote(quote.status)} onClick={() => onEdit(quote.id)}>
+                            <EditIcon fontSize="small" />
+                          </IconButton>
+                        </span>
                       </Tooltip>
-                      <Tooltip title="Changer le statut">
-                        <IconButton size="small" onClick={() => onStatusChange(quote)}>
-                          <SwapHorizIcon fontSize="small" />
-                        </IconButton>
+                      <Tooltip title={isFinal(quote.status) ? "Statut final" : "Changer le statut"}>
+                        <span tabIndex={isFinal(quote.status) ? 0 : undefined}>
+                          <IconButton size="small" aria-label="Changer le statut" disabled={isFinal(quote.status)} onClick={() => onStatusChange(quote)}>
+                            <SwapHorizIcon fontSize="small" />
+                          </IconButton>
+                        </span>
                       </Tooltip>
-                      <Tooltip title="Supprimer">
-                        <IconButton size="small" sx={{ color: "error.main" }} onClick={() => onDelete(quote.id)}>
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
+                      <Tooltip title={deleteBlockedReason(quote) ?? "Supprimer"}>
+                        <span tabIndex={canDeleteQuote(quote) ? undefined : 0}>
+                          <IconButton size="small" aria-label="Supprimer" sx={{ color: "error.main" }} disabled={!canDeleteQuote(quote)} onClick={() => onDelete(quote.id)}>
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        </span>
                       </Tooltip>
                     </Box>
                   </TableCell>
