@@ -27,7 +27,7 @@ describe("LoginPage errors", () => {
   });
 
   it("reports a network failure instead of wrong credentials", async () => {
-    authService.login.mockRejectedValue(new Error("Network Error"));
+    authService.login.mockRejectedValue({ code: "ERR_NETWORK", request: {} });
     await submit();
     expect(await screen.findByText("Pas de connexion internet")).toBeInTheDocument();
     expect(screen.queryByText(/mot de passe incorrect/)).not.toBeInTheDocument();
