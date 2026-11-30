@@ -171,6 +171,18 @@ src/
 
 ---
 
+## 🐳 Run everything with Docker (recommended)
+
+The Compose stack (Postgres + back + front) lives in the separate **`flowmatic-infra`** repository, next to this repo:
+
+```bash
+cd ../flowmatic-infra && cp .env.example .env && docker compose up --build
+```
+
+The app is then served at `http://localhost:5173`. `VITE_API_URL` is baked in at build time (build arg). The manual setup below still works.
+
+---
+
 ## 🚀 Installation & Setup
 
 ### Prerequisites
