@@ -195,3 +195,18 @@ describe("QuoteCreatePage French messages instead of browser tooltips", () => {
     expect(quoteService.create).not.toHaveBeenCalled();
   });
 });
+
+describe("QuoteCreatePage payment percentage server error", () => {
+  it("shows a server error on paymentConditions[0].percentage inline on that row", async () => {
+    quoteService.create.mockRejectedValue(err400("paymentConditions[0].percentage: Pourcentage refusé par le serveur"));
+    const user = userEvent.setup();
+    setup();
+    await fillValid(user);
+    await user.click(screen.getByTitle("Ajouter une condition"));
+    await user.type(screen.getByPlaceholderText("Description"), "Acompte");
+    await user.click(screen.getByRole("button", SUBMIT));
+
+    expect(await screen.findByText("Pourcentage refusé par le serveur")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});
