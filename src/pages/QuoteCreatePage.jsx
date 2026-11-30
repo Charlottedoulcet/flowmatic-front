@@ -12,6 +12,7 @@ import Typography from "@mui/material/Typography";
 import QuoteFormBody from "../components/quote/QuoteFormBody";
 import { useQuoteForm } from "../hooks/useQuoteForm";
 import { quoteService } from "../services/quoteService";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 export default function QuoteCreatePage() {
   const navigate = useNavigate();
@@ -29,14 +30,13 @@ export default function QuoteCreatePage() {
       submittingRef.current = true;
       navigate(`/quotes/${created.id}/preview`);
     } catch (err) {
-      const msg = err.response?.data?.message ?? "Erreur lors de l'enregistrement.";
-      form.showError(msg);
+      form.showError(getErrorMessage(err));
       form.setSaving(false);
     }
   }
 
   return (
-    <Box component="form" onSubmit={form.handleSubmit(onSubmit)}>
+    <Box component="form" onSubmit={(e) => form.handleSubmit(onSubmit)(e)}>
       <Typography variant="h1" color="text.primary" sx={{ mb: 3 }}>
         Nouveau devis
       </Typography>

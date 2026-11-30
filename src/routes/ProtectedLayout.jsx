@@ -24,7 +24,7 @@ export default function ProtectedLayout() {
         }}
       >
         <Toolbar>
-          <IconButton color="inherit" onClick={() => setMobileOpen(true)} sx={{ mr: 1 }}>
+          <IconButton aria-label="Ouvrir le menu" color="inherit" onClick={() => setMobileOpen(true)} sx={{ mr: 1 }}>
             <MenuIcon />
           </IconButton>
           <Typography sx={{ fontWeight: 700, letterSpacing: "-0.3px" }}>Flowmatic</Typography>

@@ -18,6 +18,7 @@ import { useSnackbar } from "../../hooks/useSnackbar";
 import { userService } from "../../services/userService";
 import FormLabel from "../shared/FormLabel";
 import RoleChangedDialog from "./RoleChangedDialog";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 const DEFAULTS = { firstName: "", lastName: "", email: "", password: "", roles: ["EMPLOYEE"] };
 
@@ -62,7 +63,7 @@ export default function EmployeeFormDialog({ open, employee, onSaved, onClose })
     } else {
       reset(DEFAULTS);
     }
-  }, [open, employee]);
+  }, [open, employee, isEdit, reset]);
 
   async function onSubmit(data) {
     if (data.roles.length === 0) return;
@@ -82,8 +83,7 @@ export default function EmployeeFormDialog({ open, employee, onSaved, onClose })
         onSaved(created);
       }
     } catch (err) {
-      const msg = err.response?.data?.message ?? "Erreur lors de l'enregistrement";
-      showError(msg);
+      showError(getErrorMessage(err));
     } finally {
       setSaving(false);
     }

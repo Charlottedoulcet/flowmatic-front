@@ -8,6 +8,7 @@ import DialogTitle from "@mui/material/DialogTitle";
 import Typography from "@mui/material/Typography";
 import { useSnackbar } from "../../hooks/useSnackbar";
 import { quoteService } from "../../services/quoteService";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export default function DeleteQuoteDialog({ quoteId, onDeleted, onClose }) {
   const [deleting, setDeleting] = useState(false);
@@ -18,8 +19,8 @@ export default function DeleteQuoteDialog({ quoteId, onDeleted, onClose }) {
     try {
       await quoteService.delete(quoteId);
       onDeleted(quoteId);
-    } catch {
-      showError("Impossible de supprimer le devis. Réessayez.");
+    } catch (err) {
+      showError(getErrorMessage(err));
     } finally {
       setDeleting(false);
     }

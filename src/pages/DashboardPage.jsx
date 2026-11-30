@@ -12,6 +12,7 @@ import StatCard from "../components/dashboard/StatCard";
 import RecentQuotesList from "../components/dashboard/RecentQuoteList";
 import StatusChangeDialog from "../components/dashboard/StatusChangeDialog";
 import DeleteQuoteDialog from "../components/dashboard/DeleteQuoteDialog";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -27,7 +28,7 @@ export default function DashboardPage() {
     quoteService
       .getAll()
       .then(setQuotes)
-      .catch(() => setError("Impossible de charger les devis. Réessayez."))
+      .catch((err) => setError(getErrorMessage(err)))
       .finally(() => setLoading(false));
   }, []);
 
