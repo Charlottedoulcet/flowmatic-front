@@ -19,6 +19,7 @@ import { userService } from "../../services/userService";
 import FormLabel from "../shared/FormLabel";
 import RoleChangedDialog from "./RoleChangedDialog";
 import { getErrorMessage } from "../../utils/getErrorMessage";
+import { PASSWORD_RULES } from "../../utils/formRules";
 
 const DEFAULTS = { firstName: "", lastName: "", email: "", password: "", roles: ["EMPLOYEE"] };
 
@@ -129,7 +130,7 @@ export default function EmployeeFormDialog({ open, employee, onSaved, onClose })
                 type="password"
                 {...register("password", {
                   required: isEdit ? false : "Mot de passe requis",
-                  minLength: { value: 6, message: "Minimum 6 caractères" },
+                  ...PASSWORD_RULES,
                 })}
                 error={!!errors.password}
                 helperText={errors.password?.message}

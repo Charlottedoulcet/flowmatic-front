@@ -13,6 +13,7 @@ import Grid from "@mui/material/Grid";
 import { useAuth } from "../context/useAuth";
 import { authService } from "../services/authService";
 import { getErrorMessage } from "../utils/getErrorMessage";
+import { PASSWORD_RULES } from "../utils/formRules";
 
 export default function RegisterPage() {
   const { login } = useAuth();
@@ -137,10 +138,10 @@ export default function RegisterPage() {
             autoComplete="new-password"
             {...register("password", {
               required: "Le mot de passe est requis",
-              minLength: { value: 6, message: "Minimum 6 caractères" },
+              ...PASSWORD_RULES,
             })}
             error={!!errors.password}
-            helperText={errors.password?.message ?? "Minimum 6 caractères"}
+            helperText={errors.password?.message ?? "Entre 8 et 72 caractères"}
             sx={{ mb: 3 }}
           />
 
