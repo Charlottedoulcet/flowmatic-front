@@ -37,8 +37,9 @@ export default function QuotePreviewPage() {
 
   useEffect(() => {
     const loadQuote = quoteService.getById(id);
-    const loadAgency = agencyService.getAgency().catch(() => {
-      setBrandingFailed(true);
+    const loadAgency = agencyService.getAgency().catch((err) => {
+      // 403 is expected for roles without agency access: render unbranded without warning
+      if (err.response?.status !== 403) setBrandingFailed(true);
       return null;
     });
 
@@ -47,7 +48,7 @@ export default function QuotePreviewPage() {
         setQuote(quoteData);
         setAgency(agencyData);
       })
-      .catch((err) => setError(getErrorMessage(err)))
+      .catch((err) => setError(`Impossible de charger le devis : ${getErrorMessage(err)}`))
       .finally(() => setLoading(false));
   }, [id]);
 

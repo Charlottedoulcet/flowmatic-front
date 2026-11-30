@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import "@testing-library/jest-dom/vitest";
 import QuotePreviewPage from "./QuotePreviewPage";
@@ -36,13 +36,21 @@ describe("QuotePreviewPage errors", () => {
     quoteService.getById.mockRejectedValue({ response: { status: 403, data: {} } });
     agencyService.getAgency.mockResolvedValue({});
     renderPage();
-    expect(await screen.findByText("Accès refusé")).toBeInTheDocument();
+    expect(await screen.findByText("Impossible de charger le devis : Accès refusé")).toBeInTheDocument();
   });
 
-  it("keeps the page and warns when branding fails to load", async () => {
+  it("keeps the page and warns when branding fails to load (server error)", async () => {
+    quoteService.getById.mockResolvedValue({ id: 1, status: "DRAFT", days: [] });
+    agencyService.getAgency.mockRejectedValue({ response: { status: 500, data: {} } });
+    renderPage();
+    expect(await screen.findByText(/personnalisation de l'agence/i)).toBeInTheDocument();
+  });
+
+  it("does not warn about branding on 403 (EMPLOYEE may lack agency settings access)", async () => {
     quoteService.getById.mockResolvedValue({ id: 1, status: "DRAFT", days: [] });
     agencyService.getAgency.mockRejectedValue({ response: { status: 403, data: {} } });
     renderPage();
-    expect(await screen.findByText(/personnalisation de l'agence/i)).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("progressbar")).not.toBeInTheDocument());
+    expect(screen.queryByText(/personnalisation de l'agence/i)).not.toBeInTheDocument();
   });
 });

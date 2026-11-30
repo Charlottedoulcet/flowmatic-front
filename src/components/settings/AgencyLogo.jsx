@@ -8,10 +8,10 @@ import UploadIcon from "@mui/icons-material/Upload";
 import { agencyService } from "../../services/agencyService";
 import { uploadService } from "../../services/uploadService";
 import { useSnackbar } from "../../hooks/useSnackbar";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 const MAX_SIZE_MB = 5;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export default function AgencyLogo({ agency, onUpdate }) {
   const [uploading, setUploading] = useState(false);

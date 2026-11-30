@@ -44,7 +44,7 @@ export default function QuoteEditPage() {
         form.reset(sortedQuote);
         form.setActiveDay(0);
       })
-      .catch((err) => setLoadError(getErrorMessage(err)))
+      .catch((err) => setLoadError(`Impossible de charger le devis : ${getErrorMessage(err)}`))
       .finally(() => setLoading(false));
   }, [id]);
 
