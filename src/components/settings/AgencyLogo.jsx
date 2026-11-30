@@ -11,6 +11,7 @@ import { useSnackbar } from "../../hooks/useSnackbar";
 
 const MAX_SIZE_MB = 5;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export default function AgencyLogo({ agency, onUpdate }) {
   const [uploading, setUploading] = useState(false);
@@ -38,8 +39,8 @@ export default function AgencyLogo({ agency, onUpdate }) {
       const updated = await agencyService.updateAgency({ ...agency, logoUrl: url });
       showSuccess("Logo mis à jour avec succès");
       onUpdate(updated);
-    } catch {
-      showError("Erreur lors de l'upload du logo");
+    } catch (err) {
+      showError(getErrorMessage(err));
     } finally {
       setUploading(false);
       e.target.value = "";

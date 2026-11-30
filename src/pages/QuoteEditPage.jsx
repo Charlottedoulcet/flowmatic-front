@@ -15,6 +15,7 @@ import Typography from "@mui/material/Typography";
 import QuoteFormBody from "../components/quote/QuoteFormBody";
 import { useQuoteForm } from "../hooks/useQuoteForm";
 import { quoteService } from "../services/quoteService";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 export default function QuoteEditPage() {
   const { id } = useParams();
@@ -43,7 +44,7 @@ export default function QuoteEditPage() {
         form.reset(sortedQuote);
         form.setActiveDay(0);
       })
-      .catch(() => setLoadError("Impossible de charger le devis. Vérifiez l'URL."))
+      .catch((err) => setLoadError(getErrorMessage(err)))
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -54,8 +55,7 @@ export default function QuoteEditPage() {
       submittingRef.current = true;
       navigate(`/quotes/${updated.id}/preview`);
     } catch (err) {
-      const msg = err.response?.data?.message ?? "Erreur lors de l'enregistrement.";
-      form.showError(msg);
+      form.showError(getErrorMessage(err));
       form.setSaving(false);
     }
   }
@@ -66,8 +66,7 @@ export default function QuoteEditPage() {
       await quoteService.delete(id);
       navigate("/dashboard");
     } catch (err) {
-      const msg = err.response?.data?.message ?? "Erreur lors de la suppression.";
-      form.showError(msg);
+      form.showError(getErrorMessage(err));
       setDeleting(false);
       setDeleteDialog(false);
     }

@@ -11,6 +11,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Paper from "@mui/material/Paper";
 import { useAuth } from "../context/useAuth";
 import { authService } from "../services/authService";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -35,8 +36,8 @@ export default function LoginPage() {
       login(authResponse);
       const hasEmployee = authResponse.roles?.includes("ROLE_EMPLOYEE");
       navigate(hasEmployee ? "/dashboard" : "/employees");
-    } catch {
-      setError("Email ou mot de passe incorrect.");
+    } catch (err) {
+      setError(err.response?.status === 401 ? "Email ou mot de passe incorrect." : getErrorMessage(err));
     } finally {
       setLoading(false);
     }
