@@ -1,9 +1,11 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import Tooltip from "@mui/material/Tooltip";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import EditIcon from "@mui/icons-material/Edit";
 import PrintIcon from "@mui/icons-material/Print";
 import StatusChip from "../../shared/StatusChip";
+import { canEditQuote, editBlockedReason } from "../../../utils/quoteRules";
 
 export default function PreviewTopbar({ status, showEdit, onBack, onEdit }) {
   return (
@@ -29,9 +31,13 @@ export default function PreviewTopbar({ status, showEdit, onBack, onEdit }) {
           Télécharger PDF
         </Button>
         {showEdit && (
-          <Button variant="outlined" size="small" startIcon={<EditIcon />} onClick={onEdit}>
-            Modifier
-          </Button>
+          <Tooltip title={editBlockedReason(status) ?? ""}>
+            <span tabIndex={canEditQuote(status) ? undefined : 0}>
+              <Button variant="outlined" size="small" startIcon={<EditIcon />} disabled={!canEditQuote(status)} onClick={onEdit}>
+                Modifier
+              </Button>
+            </span>
+          </Tooltip>
         )}
         <StatusChip status={status} />
       </Box>
