@@ -68,10 +68,10 @@ export default function RecentQuotesList({ quotes, userId, onStatusChange, onVie
               <TableRow>
                 <TableCell>Réf</TableCell>
                 <TableCell>Voyage</TableCell>
-                <TableCell>Client</TableCell>
-                <TableCell>Destination</TableCell>
+                <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Client</TableCell>
+                <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Destination</TableCell>
                 <TableCell>Statut</TableCell>
-                <TableCell align="right">Prix / pers.</TableCell>
+                <TableCell align="right" sx={{ display: { xs: "none", sm: "table-cell" } }}>Prix / pers.</TableCell>
                 <TableCell align="right">Actions</TableCell>
               </TableRow>
             </TableHead>
@@ -81,12 +81,12 @@ export default function RecentQuotesList({ quotes, userId, onStatusChange, onVie
                 <TableRow key={quote.id} hover>
                   <TableCell sx={{ fontWeight: 600, color: "primary.main" }}>{quote.referenceNumber}</TableCell>
                   <TableCell>{quote.title}</TableCell>
-                  <TableCell>{quote.clientName}</TableCell>
-                  <TableCell>{quote.destination}</TableCell>
+                  <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>{quote.clientName}</TableCell>
+                  <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>{quote.destination}</TableCell>
                   <TableCell>
                     <StatusChip status={quote.status} />
                   </TableCell>
-                  <TableCell align="right">{quote.pricePerPerson != null ? `${Number(quote.pricePerPerson).toLocaleString("fr-FR")} ${quote.currency ?? "EUR"}` : "—"}</TableCell>
+                  <TableCell align="right" sx={{ display: { xs: "none", sm: "table-cell" } }}>{quote.pricePerPerson != null ? `${Number(quote.pricePerPerson).toLocaleString("fr-FR")} ${quote.currency ?? "EUR"}` : "—"}</TableCell>
                   <TableCell align="right">
                     <Box sx={{ display: "flex", gap: 0.5, justifyContent: "flex-end" }}>
                       <Tooltip title="Voir l'aperçu">
