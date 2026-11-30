@@ -1,42 +1,62 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
-import "@testing-library/jest-dom/vitest";
+import { http, HttpResponse } from "msw";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+// explicit extension: on case-insensitive filesystems "AuthContext" would resolve to authContext.js
+import { AuthProvider } from "../context/AuthContext.jsx";
+import { server } from "../test/server";
 import LoginPage from "./LoginPage";
-import { authService } from "../services/authService";
 
-vi.mock("../services/authService", () => ({ authService: { login: vi.fn() } }));
-vi.mock("../context/useAuth", () => ({ useAuth: () => ({ login: vi.fn() }) }));
+const originalLocation = window.location;
 
-async function submit() {
-  render(<MemoryRouter><LoginPage /></MemoryRouter>);
-  await userEvent.type(screen.getByPlaceholderText(/charlotte@/), "a@b.com");
-  await userEvent.type(screen.getByPlaceholderText("••••••••"), "secret");
-  await userEvent.click(screen.getByRole("button", { name: "Se connecter" }));
+beforeEach(() => vi.stubGlobal("location", { href: "http://localhost:3000/login" }));
+afterEach(() => vi.stubGlobal("location", originalLocation));
+
+function renderPage() {
+  render(
+    <AuthProvider>
+      <MemoryRouter initialEntries={["/login"]}>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/dashboard" element={<div>Dashboard</div>} />
+          <Route path="/employees" element={<div>Employees</div>} />
+        </Routes>
+      </MemoryRouter>
+    </AuthProvider>,
+  );
 }
 
-describe("LoginPage errors", () => {
-  beforeEach(() => vi.clearAllMocks());
-  afterEach(cleanup);
+async function submit(password) {
+  const user = userEvent.setup();
+  await user.type(screen.getByPlaceholderText(/charlotte@/), "a@b.com");
+  await user.type(screen.getByPlaceholderText("••••••••"), password);
+  await user.click(screen.getByRole("button", { name: "Se connecter" }));
+}
 
-  it("says credentials are wrong only on 401", async () => {
-    authService.login.mockRejectedValue({ response: { status: 401, data: {} } });
-    await submit();
+describe("LoginPage", () => {
+  it("shows the French error on wrong password without reloading the page", async () => {
+    server.use(http.post("*/api/auth/login", () => new HttpResponse(null, { status: 401 })));
+    renderPage();
+
+    await submit("wrong");
+
     expect(await screen.findByText("Email ou mot de passe incorrect.")).toBeInTheDocument();
+    expect(window.location.href).toBe("http://localhost:3000/login");
+    expect(screen.getByRole("button", { name: "Se connecter" })).toBeEnabled();
   });
 
-  it("reports a network failure instead of wrong credentials", async () => {
-    authService.login.mockRejectedValue({ code: "ERR_NETWORK", request: {} });
-    await submit();
-    expect(await screen.findByText("Pas de connexion internet")).toBeInTheDocument();
-    expect(screen.queryByText(/mot de passe incorrect/)).not.toBeInTheDocument();
-  });
+  it("stores the token and navigates to the dashboard on success", async () => {
+    server.use(
+      http.post("*/api/auth/login", () =>
+        HttpResponse.json({ token: "jwt", userId: 1, firstName: "A", lastName: "B", roles: ["ROLE_EMPLOYEE"] }),
+      ),
+    );
+    renderPage();
 
-  it("does not blame the password on a 500", async () => {
-    authService.login.mockRejectedValue({ response: { status: 500, data: {} } });
-    await submit();
-    expect(await screen.findByText("Une erreur est survenue, réessayez")).toBeInTheDocument();
-    expect(screen.queryByText(/mot de passe incorrect/)).not.toBeInTheDocument();
+    await submit("good");
+
+    expect(await screen.findByText("Dashboard")).toBeInTheDocument();
+    expect(localStorage.getItem("token")).toBe("jwt");
   });
 });

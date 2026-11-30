@@ -12,7 +12,7 @@ import { agencyService } from "../services/agencyService";
 import { quoteService } from "../services/quoteService";
 import { getErrorMessage } from "../utils/getErrorMessage";
 
-import PreviewTopbar from "../components/quote/preview/PreviewTopbar";
+import PreviewTopbar from "../components/quote/preview/PreviewTopBar";
 import PreviewCoverImage from "../components/quote/preview/PreviewCoverImage";
 import PreviewInfoGrid from "../components/quote/preview/PreviewInfoGrid";
 import PreviewTravelWishes from "../components/quote/preview/PreviewTravelWishes";

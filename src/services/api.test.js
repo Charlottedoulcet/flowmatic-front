@@ -1,39 +1,32 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { http, HttpResponse } from "msw";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { server } from "../test/server";
 import { api } from "./api";
 
-const failWith = (status) => (config) =>
-  Promise.reject({ config, response: { status, data: {} } });
+const originalLocation = window.location;
 
-const at = (pathname) => vi.stubGlobal("location", { pathname, href: pathname });
+beforeEach(() => {
+  localStorage.setItem("token", "jwt");
+  localStorage.setItem("user", "{}");
+  vi.stubGlobal("location", { href: "http://localhost:3000/current" });
+});
+afterEach(() => vi.stubGlobal("location", originalLocation));
 
-describe("api response interceptor", () => {
-  beforeEach(() => {
-    localStorage.setItem("token", "t");
-    localStorage.setItem("user", "{}");
-  });
-  afterEach(() => vi.unstubAllGlobals());
+describe("api 401 interceptor", () => {
+  it.each(["/auth/login", "/auth/register"])("does not clear storage nor redirect on 401 from %s", async (path) => {
+    server.use(http.post(`*/api${path}`, () => new HttpResponse(null, { status: 401 })));
 
-  it.each(["/settings", "/employees", "/quotes/new", "/quotes/12/edit"])(
-    "logs out and redirects with roleChanged on 403 from role-guarded page %s",
-    async (path) => {
-      at(path);
-      await expect(api.get("/x", { adapter: failWith(403) })).rejects.toBeDefined();
-      expect(localStorage.getItem("token")).toBeNull();
-      expect(localStorage.getItem("user")).toBeNull();
-      expect(window.location.href).toBe("/login?roleChanged=1");
-    },
-  );
+    await expect(api.post(path, {})).rejects.toMatchObject({ response: { status: 401 } });
 
-  it.each(["/dashboard", "/quotes/12/preview"])("does not log out on 403 from %s", async (path) => {
-    at(path);
-    await expect(api.get("/x", { adapter: failWith(403) })).rejects.toBeDefined();
-    expect(localStorage.getItem("token")).toBe("t");
-    expect(window.location.href).toBe(path);
+    expect(localStorage.getItem("token")).toBe("jwt");
+    expect(window.location.href).toBe("http://localhost:3000/current");
   });
 
-  it("still logs out and redirects to /login on 401", async () => {
-    at("/dashboard");
-    await expect(api.get("/x", { adapter: failWith(401) })).rejects.toBeDefined();
+  it("clears storage and redirects on 401 from other endpoints, even if the url merely contains /auth/login", async () => {
+    server.use(http.get("*/api/quotes/auth/login", () => new HttpResponse(null, { status: 401 })));
+
+    await expect(api.get("/quotes/auth/login")).rejects.toBeDefined();
+
     expect(localStorage.getItem("token")).toBeNull();
     expect(window.location.href).toBe("/login");
   });

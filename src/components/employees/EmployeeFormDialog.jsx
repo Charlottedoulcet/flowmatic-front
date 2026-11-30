@@ -63,7 +63,7 @@ export default function EmployeeFormDialog({ open, employee, onSaved, onClose })
     } else {
       reset(DEFAULTS);
     }
-  }, [open, employee]);
+  }, [open, employee, isEdit, reset]);
 
   async function onSubmit(data) {
     if (data.roles.length === 0) return;

@@ -6,5 +6,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
+    setupFiles: ['./src/test/setup.js'],
+    env: { VITE_API_URL: 'http://localhost:8080/api' },
   },
 })
