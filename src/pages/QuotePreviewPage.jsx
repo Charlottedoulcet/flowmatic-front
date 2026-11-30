@@ -10,6 +10,7 @@ import baseTheme from "../styles/theme";
 import { useAuth } from "../context/useAuth";
 import { agencyService } from "../services/agencyService";
 import { quoteService } from "../services/quoteService";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 import PreviewTopbar from "../components/quote/preview/PreviewTopbar";
 import PreviewCoverImage from "../components/quote/preview/PreviewCoverImage";
@@ -32,17 +33,21 @@ export default function QuotePreviewPage() {
   const [agency, setAgency] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [brandingFailed, setBrandingFailed] = useState(false);
 
   useEffect(() => {
     const loadQuote = quoteService.getById(id);
-    const loadAgency = agencyService.getAgency().catch(() => null);
+    const loadAgency = agencyService.getAgency().catch(() => {
+      setBrandingFailed(true);
+      return null;
+    });
 
     Promise.all([loadQuote, loadAgency])
       .then(([quoteData, agencyData]) => {
         setQuote(quoteData);
         setAgency(agencyData);
       })
-      .catch(() => setError("Impossible de charger le devis. Vérifiez l'URL ou réessayez."))
+      .catch((err) => setError(getErrorMessage(err)))
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -82,6 +87,12 @@ export default function QuotePreviewPage() {
         <ThemeProvider theme={baseTheme}>
           <PreviewTopbar status={quote.status} showEdit={hasRole("EMPLOYEE")} onBack={() => navigate("/dashboard")} onEdit={() => navigate(`/quotes/${id}/edit`)} />
         </ThemeProvider>
+
+        {brandingFailed && (
+          <Alert severity="warning" sx={{ maxWidth: 1100, mx: "auto", mt: 2 }}>
+            Impossible de charger la personnalisation de l'agence (logo, couleurs). Le devis s'affiche avec le style par défaut.
+          </Alert>
+        )}
 
         <PreviewCoverImage agency={agency} quote={quote} />
 
