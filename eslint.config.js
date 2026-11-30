@@ -23,6 +23,7 @@ export default defineConfig([
       },
     },
     rules: {
+      // Capitalised names are components used only in JSX (<Icon />): core no-unused-vars cannot see JSX usage.
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]', argsIgnorePattern: '^[A-Z_]' }],
     },
   },
