@@ -39,7 +39,7 @@ export function useQuoteForm() {
   // Supplements are always saved in the quote currency (single source: the Devise field).
   const handleSubmit = (onValid) =>
     rhfHandleSubmit((data) =>
-      onValid({ ...data, supplements: data.supplements.map((s) => ({ ...s, currency: data.currency })) }),
+      onValid({ ...data, supplements: (data.supplements ?? []).map((s) => ({ ...s, currency: data.currency })) }),
     );
 
   const destination = watch("destination");
