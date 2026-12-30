@@ -1,7 +1,7 @@
 import { http, HttpResponse } from "msw";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { server } from "../../../test/server";
 import ShareDialog from "./ShareDialog";
 
@@ -139,6 +139,34 @@ describe("ShareDialog", () => {
     setup();
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/une erreur est survenue/i);
+  });
+
+  it.each([
+    ["create", "post", "Régénérer", () => HttpResponse.json({ token: "T", expiresAt: ACTIVE.expiresAt }, { status: 201 })],
+    ["revoke", "delete", "Révoquer", () => new HttpResponse(null, { status: 204 })],
+  ])("cannot be closed while a %s request is pending", async (_, method, button, reply) => {
+    mockStatus(ACTIVE);
+    let release;
+    const pending = new Promise((resolve) => { release = resolve; });
+    server.use(http[method](URL_PATH, async () => {
+      await pending;
+      return reply();
+    }));
+    const onClose = vi.fn();
+    const user = userEvent.setup();
+    render(<ShareDialog quoteId={7} open onClose={onClose} />);
+
+    await user.click(await screen.findByRole("button", { name: button }));
+    const pressEscape = () => fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    pressEscape();
+
+    expect(screen.getByRole("button", { name: "Fermer" })).toBeDisabled();
+    expect(onClose).not.toHaveBeenCalled();
+
+    release();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Fermer" })).toBeEnabled());
+    pressEscape();
+    expect(onClose).toHaveBeenCalled();
   });
 
   it("does not load anything while closed", async () => {

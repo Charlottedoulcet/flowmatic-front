@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
-import { render, screen } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { act, render, screen } from "@testing-library/react";
+import { createMemoryRouter, MemoryRouter, Route, RouterProvider, Routes } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { server } from "../test/server";
 import { publicQuote } from "../test/publicQuoteFixture";
@@ -76,6 +76,24 @@ describe("PublicQuotePage", () => {
     unmount();
     expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
     expect(document.head.querySelector('meta[name="referrer"]')).toBeNull();
+  });
+
+  it.each([
+    ["quote", 200, publicQuote, "Safari au Kenya"],
+    ["error", 404, {}, GONE],
+  ])("drops the previous %s when the token changes", async (_, status, body, previous) => {
+    server.use(http.get("*/api/public/quotes/:token", ({ params }) =>
+      params.token === "first" ? HttpResponse.json(body, { status }) : new Promise(() => {})));
+    const router = createMemoryRouter([{ path: "/p/:token", element: <PublicQuotePage /> }], {
+      initialEntries: ["/p/first"],
+    });
+    render(<RouterProvider router={router} />);
+    await screen.findByText(previous);
+
+    await act(() => router.navigate("/p/second"));
+
+    expect(screen.queryByText(previous)).not.toBeInTheDocument();
+    expect(screen.getByRole("progressbar")).toBeInTheDocument();
   });
 
   it("sets the meta tags on the error page too", async () => {

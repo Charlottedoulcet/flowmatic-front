@@ -33,8 +33,13 @@ function errorMessage(err) {
   return { text: "Impossible de charger le devis. Réessayez plus tard." };
 }
 
+// Keyed by token: a new link must never show the previous quote or error.
 export default function PublicQuotePage() {
   const { token } = useParams();
+  return <PublicQuoteView key={token} token={token} />;
+}
+
+function PublicQuoteView({ token }) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
   usePrivateHeadTags();

@@ -90,7 +90,7 @@ export default function ShareDialog({ quoteId, open, onClose }) {
   const active = status?.active;
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" aria-labelledby="share-dialog-title">
+    <Dialog open={open} onClose={busy ? undefined : onClose} fullWidth maxWidth="sm" aria-labelledby="share-dialog-title">
       <DialogTitle id="share-dialog-title">Partager le devis</DialogTitle>
       <DialogContent>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
@@ -152,7 +152,7 @@ export default function ShareDialog({ quoteId, open, onClose }) {
             {active ? "Régénérer" : "Créer le lien"}
           </Button>
         )}
-        <Button onClick={onClose}>Fermer</Button>
+        <Button onClick={onClose} disabled={busy}>Fermer</Button>
       </DialogActions>
     </Dialog>
   );
