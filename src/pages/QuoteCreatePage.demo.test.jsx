@@ -118,3 +118,55 @@ describe("QuoteCreatePage unnamed hotels", () => {
     expect(screen.getByDisplayValue("VILLA")).toBeInTheDocument();
   });
 });
+
+describe("QuoteCreatePage review findings", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("never takes a date typed for one day for a generated one", async () => {
+    quoteService.extract.mockResolvedValue(EXTRACTED);
+    const user = userEvent.setup();
+    setup();
+    await extract(user);
+    await screen.findByRole("tab", { name: "Jour 3" });
+    fireEvent.change(startDate(), { target: { value: "2026-05-09" } });
+    await waitFor(() => expect(dayDate(3)).toHaveValue("11 mai 2026"));
+    fireEvent.change(dayDate(2), { target: { value: "11 mai 2026" } }); // same text as day 3's
+    fireEvent.change(startDate(), { target: { value: "2026-06-01" } });
+    await waitFor(() => expect(dayDate(3)).toHaveValue("3 juin 2026"));
+    expect(dayDate(2)).toHaveValue("11 mai 2026");
+  });
+
+  it("keeps the dates of a second PDF even if they match ones generated before", async () => {
+    quoteService.extract.mockResolvedValueOnce(EXTRACTED);
+    const user = userEvent.setup();
+    setup();
+    await extract(user);
+    await screen.findByRole("tab", { name: "Jour 3" });
+    fireEvent.change(startDate(), { target: { value: "2026-05-09" } });
+    await waitFor(() => expect(dayDate(1)).toHaveValue("9 mai 2026"));
+    quoteService.extract.mockResolvedValueOnce({ title: "Java", startDate: "2026-07-01", days: [{ dayNumber: 1, title: "A", date: "9 mai 2026" }] });
+    await extract(user);
+    await user.click(screen.getByRole("button", { name: "Remplacer" })); // the form was edited: the app asks first
+    await waitFor(() => expect(startDate()).toHaveValue("2026-07-01"));
+    expect(dayDate(1)).toHaveValue("9 mai 2026");
+  });
+
+  it("opens the closed section that stops the save", async () => {
+    quoteService.extract.mockResolvedValue({ ...EXTRACTED, paymentConditions: [{ description: "Annulation sans frais", percentage: null, dueDateDescription: null }] });
+    const user = userEvent.setup();
+    setup();
+    const section = screen.getByRole("button", { name: "Conditions de paiement" });
+    await extract(user);
+    await screen.findByRole("tab", { name: "Jour 3" });
+    expect(section).toHaveAttribute("aria-expanded", "false");
+
+    const save = screen.getByRole("button", { name: "Enregistrer le devis" });
+    await user.click(save);
+    await waitFor(() => expect(section).toHaveAttribute("aria-expanded", "true"));
+
+    await user.click(section); // closed again by hand: the next attempt reopens it
+    await user.click(save);
+    await waitFor(() => expect(section).toHaveAttribute("aria-expanded", "true"));
+    expect(quoteService.create).not.toHaveBeenCalled();
+  });
+});

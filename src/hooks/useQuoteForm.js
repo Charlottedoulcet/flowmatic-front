@@ -86,13 +86,15 @@ export function useQuoteForm() {
   const startDate = watch("startDate");
   // A saved quote being opened is left as it is; changing its start date or its days is what triggers the fill.
   const tripEdited = Boolean(dirtyFields.startDate || dirtyFields.days);
-  const generatedRef = useRef(new Set()); // texts written here, so that only those are ever replaced
+  // Texts written here, per day row, so that only those are ever replaced. Row ids follow a removed day and are new after a reset.
+  const generatedRef = useRef(new Map());
   useEffect(() => {
     if (!isIsoDate(startDate) || (!tripEdited && generatedRef.current.size === 0)) return;
     getValues("days").forEach((day, i) => {
+      const id = dayFields[i]?.id;
       const date = dayDate(startDate, i);
-      if (day.date === date || (day.date && !generatedRef.current.has(day.date))) return;
-      generatedRef.current.add(date);
+      if (!id || day.date === date || (day.date && generatedRef.current.get(id) !== day.date)) return;
+      generatedRef.current.set(id, date);
       setValue(`days.${i}.date`, date, { shouldDirty: true, shouldValidate: true });
     });
   }, [startDate, tripEdited, dayFields, getValues, setValue]);

@@ -1,4 +1,3 @@
-import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import Box from "@mui/material/Box";
@@ -16,10 +15,11 @@ import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import RemoveIcon from "@mui/icons-material/Remove";
 import { requiredText } from "../../utils/formRules";
+import ListAccordion from "./ListAccordion";
 
 export default function InclusionList({ fields, register, errors, append, remove }) {
   return (
-    <Accordion defaultExpanded={fields.length > 0}>
+    <ListAccordion defaultExpanded={fields.length > 0} error={errors.inclusions}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography variant="h3">Inclus / Non inclus</Typography>
       </AccordionSummary>
@@ -92,6 +92,6 @@ export default function InclusionList({ fields, register, errors, append, remove
           </TableBody>
         </Table>
       </AccordionDetails>
-    </Accordion>
+    </ListAccordion>
   );
 }

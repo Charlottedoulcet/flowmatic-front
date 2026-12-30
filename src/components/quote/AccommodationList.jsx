@@ -1,4 +1,3 @@
-import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import IconButton from "@mui/material/IconButton";
@@ -13,10 +12,11 @@ import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { maxText, requiredText } from "../../utils/formRules";
+import ListAccordion from "./ListAccordion";
 
 export default function AccommodationList({ fields, register, errors, append, remove }) {
   return (
-    <Accordion defaultExpanded={fields.length > 0}>
+    <ListAccordion defaultExpanded={fields.length > 0} error={errors.accommodations}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography variant="h3">Hébergements</Typography>
       </AccordionSummary>
@@ -111,6 +111,6 @@ export default function AccommodationList({ fields, register, errors, append, re
           </TableBody>
         </Table>
       </AccordionDetails>
-    </Accordion>
+    </ListAccordion>
   );
 }
