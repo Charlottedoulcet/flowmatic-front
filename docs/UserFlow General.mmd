@@ -20,7 +20,7 @@ flowchart TD
     subgraph EMPLOYEE["👤  EMPLOYEE — Quote management"]
         direction TB
 
-        DASH["📊 Tableau de bord<br/>Stat cards · Recent quotes list"]
+        DASH["📊 Tableau de bord<br/>Stat cards · Recent quotes with search and status filter"]
 
         CREATE_CHOICE{"Comment créer ?"}
 
@@ -42,9 +42,9 @@ flowchart TD
 
         DASH -- "New quote" --> CREATE_CHOICE
         DASH -- "View preview" --> PREVIEW
-        DASH -- "Edit" --> EDIT_FORM
+        DASH -- "Edit (pending or sent)" --> EDIT_FORM
         DASH -- "Change status" --> STATUS_DLG
-        DASH -- "Delete" --> CONFIRM
+        DASH -- "Delete (never signed)" --> CONFIRM
         CREATE_CHOICE -- "Import PDF" --> PDF_UP
         CREATE_CHOICE -- "Manually" --> FORM
         PDF_UP --> FORM
