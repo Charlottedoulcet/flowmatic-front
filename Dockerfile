@@ -16,6 +16,7 @@ COPY --from=build /app/dist /usr/share/nginx/html
 # The CSP must allow the API origin (scheme://host:port). A relative VITE_API_URL gives an empty value: 'self' covers it.
 COPY security-headers.conf /etc/nginx/security-headers.conf
 ARG VITE_API_URL=http://localhost:8080/api
-RUN origin=$(echo "$VITE_API_URL" | sed -nE 's|^(https?://[^/?#]+).*|\1|p') \
+RUN case "$VITE_API_URL" in //*) echo "VITE_API_URL must not be protocol-relative ($VITE_API_URL): use https://host/path or /path" >&2; exit 1;; esac \
+  && origin=$(echo "$VITE_API_URL" | sed -nE 's|^(https?://[^/?#]+).*|\1|p') \
   && sed -i "s|__API_ORIGIN__|$origin|g" /etc/nginx/security-headers.conf
 EXPOSE 80
