@@ -117,7 +117,8 @@ id="quote-price"
             size="small"
             {...register("pricePerPerson", {
               required: "Le prix est obligatoire",
-              valueAsNumber: true,
+              // Not valueAsNumber: an empty field would read NaN, differ from the "" default and mark the form as modified.
+              setValueAs: (v) => (v === "" || v == null ? "" : Number(v)),
               validate: (v) => v > 0 || "Le prix doit être supérieur à 0",
             })}
             error={!!errors.pricePerPerson}

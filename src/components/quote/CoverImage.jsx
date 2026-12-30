@@ -16,6 +16,7 @@ export default function CoverImage({ setValue, destination, currentImageUrl }) {
   const [selectedId, setSelectedId] = useState(null);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState(null);
+  const [noResult, setNoResult] = useState(false);
   const [showSearch, setShowSearch] = useState(!currentImageUrl);
 
   useEffect(() => {
@@ -26,9 +27,11 @@ export default function CoverImage({ setValue, destination, currentImageUrl }) {
     if (!query.trim()) return;
     setSearching(true);
     setError(null);
+    setNoResult(false);
     try {
       const results = await unsplashService.search(query);
       setPhotos(results);
+      setNoResult(results.length === 0);
       setSelectedId(null);
     } catch (err) {
       setError(getErrorMessage(err));
@@ -130,6 +133,12 @@ export default function CoverImage({ setValue, destination, currentImageUrl }) {
           {error && (
             <Typography variant="caption" color="error" sx={{ mt: 1, display: "block" }}>
               {error}
+            </Typography>
+          )}
+
+          {noResult && (
+            <Typography role="status" variant="caption" color="text.secondary" sx={{ mt: 1, display: "block" }}>
+              Aucune image trouvée. Essayez un mot-clé plus court, par exemple un seul pays ou une ville.
             </Typography>
           )}
 

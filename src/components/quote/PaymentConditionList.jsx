@@ -1,4 +1,3 @@
-import Accordion from "@mui/material/Accordion";
 import AccordionDetails from "@mui/material/AccordionDetails";
 import AccordionSummary from "@mui/material/AccordionSummary";
 import IconButton from "@mui/material/IconButton";
@@ -13,8 +12,9 @@ import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { requiredText } from "../../utils/formRules";
+import ListAccordion from "./ListAccordion";
 
-const PERCENT_MSG = "Le pourcentage doit être compris entre 0 et 100";
+const PERCENT_MSG = "Le pourcentage doit être compris entre 0,01 et 100";
 
 // The backend adds BigDecimals exactly, so add scaled integers rather than floats.
 // ponytail: exact up to 10 decimals, far beyond what anyone types
@@ -33,7 +33,7 @@ const percentageRules = {
 
 export default function PaymentConditionList({ fields, register, errors, append, remove }) {
   return (
-    <Accordion defaultExpanded={fields.length > 0}>
+    <ListAccordion defaultExpanded={fields.length > 0} error={errors.paymentConditions}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
         <Typography variant="h3">Conditions de paiement</Typography>
       </AccordionSummary>
@@ -114,6 +114,6 @@ export default function PaymentConditionList({ fields, register, errors, append,
           </TableBody>
         </Table>
       </AccordionDetails>
-    </Accordion>
+    </ListAccordion>
   );
 }

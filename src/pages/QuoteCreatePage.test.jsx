@@ -93,6 +93,7 @@ describe("QuoteCreatePage fields required by the server", () => {
     await user.click(screen.getByRole("button", { name: "Ajouter un jour" }));
     await user.type(screen.getByPlaceholderText(/Bienvenue au Guatemala/), "Arrivée");
     expect(screen.getByText("Date *")).toBeInTheDocument();
+    await user.clear(screen.getByPlaceholderText("ex: samedi 11 avril")); // pre-filled from the start date
     await user.click(screen.getByRole("button", SUBMIT));
 
     expect(await screen.findByText("La date du jour est obligatoire")).toBeInTheDocument();
@@ -198,7 +199,7 @@ describe("QuoteCreatePage French messages instead of browser tooltips", () => {
       await user.type(screen.getByPlaceholderText("Description"), "Acompte");
       fireEvent.change(screen.getByPlaceholderText("20"), { target: { value: "150" } });
     });
-    expect(await screen.findByText("Le pourcentage doit être compris entre 0 et 100")).toBeInTheDocument();
+    expect(await screen.findByText("Le pourcentage doit être compris entre 0,01 et 100")).toBeInTheDocument();
     expect(quoteService.create).not.toHaveBeenCalled();
   });
 });
