@@ -4,6 +4,7 @@ import ProtectedLayout from "./ProtectedLayout";
 import HomeRedirect from "./HomeRedirect";
 import PublicRoute from "./PublicRoute";
 import RoleRoute from "./RoleRoute";
+import DashboardRoute from "./DashboardRoute";
 import LoginPage from "../pages/LoginPage";
 import RegisterPage from "../pages/RegisterPage";
 import DashboardPage from "../pages/DashboardPage";
@@ -26,7 +27,7 @@ export const router = createBrowserRouter([
       </ProtectedRoute>
     ),
     children: [
-      { path: "/dashboard", element: <DashboardPage /> },
+      { path: "/dashboard", element: <DashboardRoute><DashboardPage /></DashboardRoute> },
       {
         path: "/quotes/new",
         element: (

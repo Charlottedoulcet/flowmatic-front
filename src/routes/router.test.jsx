@@ -62,3 +62,11 @@ describe("router redirects", () => {
     expect(router.state.location.pathname).toBe("/nonexistent-xyz");
   });
 });
+
+describe("B10 admin-only accounts have no dashboard", () => {
+  it.each(["/dashboard", "/quotes/new"])("redirects an admin-only user from %s to /employees", async (path) => {
+    await visit(path, { authenticated: true, roles: ["ROLE_ADMIN"] });
+    expect(await screen.findByText("Employees page")).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/employees");
+  });
+});
