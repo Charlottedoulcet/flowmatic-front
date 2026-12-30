@@ -1,4 +1,5 @@
 import { createBrowserRouter } from "react-router-dom";
+import Root from "./Root";
 import ProtectedRoute from "./ProtectedRoute";
 import ProtectedLayout from "./ProtectedLayout";
 import HomeRedirect from "./HomeRedirect";
@@ -17,64 +18,69 @@ import PublicQuotePage from "../pages/PublicQuotePage";
 import NotFoundPage from "../pages/NotFoundPage";
 
 export const router = createBrowserRouter([
-  { path: "/login", element: <PublicRoute><LoginPage /></PublicRoute> },
-  { path: "/register", element: <PublicRoute><RegisterPage /></PublicRoute> },
-
   {
-    element: (
-      <ProtectedRoute>
-        <ProtectedLayout />
-      </ProtectedRoute>
-    ),
+    element: <Root />,
     children: [
-      { path: "/dashboard", element: <DashboardRoute><DashboardPage /></DashboardRoute> },
+      { path: "/login", element: <PublicRoute><LoginPage /></PublicRoute> },
+      { path: "/register", element: <PublicRoute><RegisterPage /></PublicRoute> },
+
       {
-        path: "/quotes/new",
         element: (
-          <RoleRoute role="EMPLOYEE">
-            <QuoteCreatePage />
-          </RoleRoute>
+          <ProtectedRoute>
+            <ProtectedLayout />
+          </ProtectedRoute>
+        ),
+        children: [
+          { path: "/dashboard", element: <DashboardRoute><DashboardPage /></DashboardRoute> },
+          {
+            path: "/quotes/new",
+            element: (
+              <RoleRoute role="EMPLOYEE">
+                <QuoteCreatePage />
+              </RoleRoute>
+            ),
+          },
+          {
+            path: "/quotes/:id/edit",
+            element: (
+              <RoleRoute role="EMPLOYEE">
+                <QuoteEditPage />
+              </RoleRoute>
+            ),
+          },
+          {
+            path: "/settings",
+            element: (
+              <RoleRoute role="ADMIN">
+                <SettingsPage />
+              </RoleRoute>
+            ),
+          },
+          {
+            path: "/employees",
+            element: (
+              <RoleRoute role="ADMIN">
+                <EmployeesPage />
+              </RoleRoute>
+            ),
+          },
+        ],
+      },
+
+      {
+        path: "/quotes/:id/preview",
+        element: (
+          <ProtectedRoute>
+            <QuotePreviewPage />
+          </ProtectedRoute>
         ),
       },
-      {
-        path: "/quotes/:id/edit",
-        element: (
-          <RoleRoute role="EMPLOYEE">
-            <QuoteEditPage />
-          </RoleRoute>
-        ),
-      },
-      {
-        path: "/settings",
-        element: (
-          <RoleRoute role="ADMIN">
-            <SettingsPage />
-          </RoleRoute>
-        ),
-      },
-      {
-        path: "/employees",
-        element: (
-          <RoleRoute role="ADMIN">
-            <EmployeesPage />
-          </RoleRoute>
-        ),
-      },
+
+      // Public share link: deliberately outside every auth guard and layout (no navbar, no session needed).
+      { path: "/p/:token", element: <PublicQuotePage /> },
+
+      { path: "/", element: <ProtectedRoute><HomeRedirect /></ProtectedRoute> },
+      { path: "*", element: <NotFoundPage /> },
     ],
   },
-
-  {
-    path: "/quotes/:id/preview",
-    element: (
-      <ProtectedRoute>
-        <QuotePreviewPage />
-      </ProtectedRoute>
-    ),
-  },
-
-  // Public share link: deliberately outside every auth guard and layout (no navbar, no session needed).
-  { path: "/p/:token", element: <PublicQuotePage /> },
-
-  { path: "/", element: <ProtectedRoute><HomeRedirect /></ProtectedRoute> },
-  { path: "*", element: <NotFoundPage /> },
 ]);

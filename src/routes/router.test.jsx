@@ -70,3 +70,14 @@ describe("B10 admin-only accounts have no dashboard", () => {
     expect(router.state.location.pathname).toBe("/employees");
   });
 });
+
+describe("router scrolling", () => {
+  it("opens a new page at the top", async () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    await visit("/login", { authenticated: false });
+    scrollTo.mockClear();
+    await act(() => router.navigate("/register"));
+    expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    scrollTo.mockRestore();
+  });
+});
