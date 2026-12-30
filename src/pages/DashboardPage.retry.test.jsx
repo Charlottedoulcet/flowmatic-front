@@ -45,3 +45,26 @@ describe("B9 a failed request does not block the dashboard", () => {
     await vi.waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
   });
 });
+
+describe("stale stats answers", () => {
+  it("ignores an old stats failure that arrives after a successful retry", async () => {
+    let failOld;
+    const oldAnswer = new Promise((resolve) => (failOld = resolve));
+    let statsCalls = 0;
+    let listCalls = 0;
+    server.use(
+      http.get("*/quotes/stats", async () => {
+        if (++statsCalls > 1) return HttpResponse.json(stats);
+        await oldAnswer;
+        return fail();
+      }),
+      http.get("*/quotes", () => (++listCalls > 1 ? HttpResponse.json(list) : fail())),
+    );
+    renderPage();
+    await userEvent.click(await screen.findByRole("button", { name: "Réessayer" }));
+    await screen.findByText("REF-1");
+    failOld();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+});

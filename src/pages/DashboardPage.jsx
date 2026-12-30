@@ -68,13 +68,20 @@ export default function DashboardPage() {
 
   // Stat cards always describe the whole agency, whatever the list filters.
   useEffect(() => {
+    let ignore = false;
     quoteService
       .getStats("all")
       .then((res) => {
+        if (ignore) return;
         setStats(res);
         setStatsError(null);
       })
-      .catch((err) => setStatsError(getErrorMessage(err)));
+      .catch((err) => {
+        if (!ignore) setStatsError(getErrorMessage(err));
+      });
+    return () => {
+      ignore = true;
+    };
   }, [reload]);
 
   const applyFilter = (patch) => setQuery((c) => ({ ...c, ...patch, page: 0 }));
