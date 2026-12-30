@@ -13,4 +13,9 @@ RUN npm run build
 FROM nginx:alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
+# The CSP must allow the API origin (scheme://host:port). A relative VITE_API_URL gives an empty value: 'self' covers it.
+COPY security-headers.conf /etc/nginx/security-headers.conf
+ARG VITE_API_URL=http://localhost:8080/api
+RUN origin=$(echo "$VITE_API_URL" | sed -nE 's|^(https?://[^/?#]+).*|\1|p') \
+  && sed -i "s|__API_ORIGIN__|$origin|g" /etc/nginx/security-headers.conf
 EXPOSE 80
