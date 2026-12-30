@@ -21,4 +21,9 @@ describe("PreviewCoverImage", () => {
     expect(getComputedStyle(screen.getByRole("img", { name: /couverture/ })).backgroundImage).toBe("none");
     expect(bg()).not.toContain("evil");
   });
+
+  it("shows the agency initial when there is no logo", () => {
+    render(<PreviewCoverImage agency={{ name: "Horizons" }} quote={base} />);
+    expect(screen.getByText("H")).toBeInTheDocument();
+  });
 });

@@ -52,7 +52,11 @@ export default function PreviewCoverImage({ agency, quote }) {
               justifyContent: "center",
             }}
           >
-            {agency?.logoUrl && <Box component="img" src={agency.logoUrl} alt={`Logo ${agency.name}`} sx={{ width: "100%", height: "100%", objectFit: "contain", p: "4px" }} />}
+            {agency?.logoUrl ? (
+              <Box component="img" src={agency.logoUrl} alt={`Logo ${agency.name}`} sx={{ width: "100%", height: "100%", objectFit: "contain", p: "4px" }} />
+            ) : (
+              <Typography aria-hidden="true" sx={{ color: "primary.main", fontWeight: 800, fontSize: "24px" }}>{agency?.name?.[0]}</Typography>
+            )}
           </Box>
           <Typography sx={{ color: "common.white", fontSize: "14px", opacity: 0.9 }}>{agency?.name ?? "Flowmatic"} — Proposition de voyage</Typography>
         </Box>
