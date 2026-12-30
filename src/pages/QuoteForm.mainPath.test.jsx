@@ -214,3 +214,26 @@ describe("review: errors are shown on the field itself", () => {
     expect(quoteService.update).not.toHaveBeenCalled();
   });
 });
+
+describe("review: the form is locked while the PDF is being extracted", () => {
+  it.each([
+    ["success", (p) => p.resolve(quote({ title: "Extrait" })), "Extrait"],
+    ["failure", (p) => p.reject(new Error("boom")), ""],
+  ])("blocks typing and saving, then unblocks on %s", async (_, settle, title) => {
+    const pending = {};
+    quoteService.extract.mockReturnValue(new Promise((resolve, reject) => Object.assign(pending, { resolve, reject })));
+    create();
+    const input = screen.getByPlaceholderText(/Immersion au Guatemala/);
+    await extractPdf();
+
+    expect(input).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Enregistrer le devis" })).toBeDisabled();
+    await userEvent.type(input, "perdu");
+    expect(input).toHaveValue("");
+
+    settle(pending);
+    await waitFor(() => expect(input).toBeEnabled());
+    expect(input).toHaveValue(title);
+    expect(screen.getByRole("button", { name: "Enregistrer le devis" })).toBeEnabled();
+  });
+});

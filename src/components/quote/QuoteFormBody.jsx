@@ -53,62 +53,65 @@ export default function QuoteFormBody({ register, control, errors, setValue, des
 
       <Typography sx={{ textAlign: "center", color: "text.secondary", fontSize: 13, my: 3 }}>{pdfSubtitle}</Typography>
 
-      <Paper sx={{ p: 3, mb: 4 }}>
-        <GeneralInfo register={register} control={control} errors={errors} />
+      {/* Locked during extraction: the result would overwrite anything typed meanwhile. */}
+      <Box component="fieldset" disabled={extracting} sx={{ border: 0, p: 0, m: 0, minWidth: 0 }}>
+        <Paper sx={{ p: 3, mb: 4 }}>
+          <GeneralInfo register={register} control={control} errors={errors} />
 
-        <Divider sx={{ my: 4 }} />
+          <Divider sx={{ my: 4 }} />
 
-        <CoverImage setValue={setValue} destination={destination} currentImageUrl={coverImageUrl} />
+          <CoverImage setValue={setValue} destination={destination} currentImageUrl={coverImageUrl} />
 
-        <Divider sx={{ my: 4 }} />
+          <Divider sx={{ my: 4 }} />
 
-        <DayTabs
-          form={{ register, errors }}
-          fieldArray={{ fields: dayFields, append: appendDay, remove: removeDay }}
-          activeDay={activeDay}
-          setActiveDay={setActiveDay}
-        />
+          <DayTabs
+            form={{ register, errors }}
+            fieldArray={{ fields: dayFields, append: appendDay, remove: removeDay }}
+            activeDay={activeDay}
+            setActiveDay={setActiveDay}
+          />
 
-        <Divider sx={{ my: 4 }} />
+          <Divider sx={{ my: 4 }} />
 
-        <Box>
-          <InclusionList fields={inclusionFields} register={register} errors={errors} append={appendInclusion} remove={removeInclusion} />
-          <PaymentConditionList fields={paymentFields} register={register} errors={errors} append={appendPayment} remove={removePayment} />
-          <SupplementList fields={supplementFields} register={register} errors={errors} append={appendSupplement} remove={removeSupplement} />
-          <AccommodationList fields={accommodationFields} register={register} errors={errors} append={appendAccommodation} remove={removeAccommodation} />
-        </Box>
-
-        {errorList.length > 0 && (
-          <Alert severity="error" role="status" sx={{ mt: 3 }}>
-            Le devis n'a pas été enregistré. À corriger :
-            <ul>
-              {errorList.map((line, i) => (
-                <li key={i}>{line}</li>
-              ))}
-            </ul>
-          </Alert>
-        )}
-
-        <Box sx={{ display: "flex", justifyContent: "space-between", mt: 4, pt: 3, borderTop: "1px solid", borderColor: "divider" }}>
           <Box>
-            {onDelete && (
-              <Button variant="outlined" color="error" onClick={onDelete}>
-                Supprimer ce devis
-              </Button>
-            )}
+            <InclusionList fields={inclusionFields} register={register} errors={errors} append={appendInclusion} remove={removeInclusion} />
+            <PaymentConditionList fields={paymentFields} register={register} errors={errors} append={appendPayment} remove={removePayment} />
+            <SupplementList fields={supplementFields} register={register} errors={errors} append={appendSupplement} remove={removeSupplement} />
+            <AccommodationList fields={accommodationFields} register={register} errors={errors} append={appendAccommodation} remove={removeAccommodation} />
           </Box>
-          <Box sx={{ display: "flex", gap: 2 }}>
-            {onCancel && (
-              <Button variant="outlined" onClick={onCancel} disabled={saving}>
-                Annuler
+
+          {errorList.length > 0 && (
+            <Alert severity="error" role="status" sx={{ mt: 3 }}>
+              Le devis n'a pas été enregistré. À corriger :
+              <ul>
+                {errorList.map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
+            </Alert>
+          )}
+
+          <Box sx={{ display: "flex", justifyContent: "space-between", mt: 4, pt: 3, borderTop: "1px solid", borderColor: "divider" }}>
+            <Box>
+              {onDelete && (
+                <Button variant="outlined" color="error" onClick={onDelete}>
+                  Supprimer ce devis
+                </Button>
+              )}
+            </Box>
+            <Box sx={{ display: "flex", gap: 2 }}>
+              {onCancel && (
+                <Button variant="outlined" onClick={onCancel} disabled={saving}>
+                  Annuler
+                </Button>
+              )}
+              <Button type="submit" variant="contained" size="large" disabled={saving}>
+                {saving ? "Enregistrement…" : submitLabel}
               </Button>
-            )}
-            <Button type="submit" variant="contained" size="large" disabled={saving}>
-              {saving ? "Enregistrement…" : submitLabel}
-            </Button>
+            </Box>
           </Box>
-        </Box>
-      </Paper>
+        </Paper>
+      </Box>
     </>
   );
 }
