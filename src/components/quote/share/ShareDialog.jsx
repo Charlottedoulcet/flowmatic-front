@@ -9,7 +9,7 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { shareService } from "../../../services/shareService";
+import { PENDING_LIMIT, shareService } from "../../../services/shareService";
 import { getErrorMessage } from "../../../utils/getErrorMessage";
 import { STATUS_CONFIG } from "../../../utils/statusConfig";
 
@@ -59,6 +59,10 @@ export default function ShareDialog({ quoteId, quoteStatus, open, onClose }) {
       await action();
     } catch (err) {
       setError(getErrorMessage(err));
+      // No answer: the server may have applied it anyway, so a shown URL may already be dead.
+      if (!err.response) setShareUrl(null);
+      // Keep the last known status if this fails too. Bounded, as the dialog is still locked.
+      await shareService.getStatus(quoteId, PENDING_LIMIT).then(setStatus).catch(() => {});
     } finally {
       setBusy(false);
     }

@@ -195,6 +195,40 @@ describe("ShareDialog", () => {
     expect(await screen.findByText(/aucun lien actif/i)).toBeInTheDocument();
   });
 
+  it.each([
+    ["create", "post", NONE, ACTIVE, "Créer le lien", /lien actif jusqu'au/i],
+    ["revoke", "delete", ACTIVE, NONE, "Révoquer", /aucun lien actif/i],
+  ])("reloads the link status when a %s request gets no answer", async (_, method, before, after, button, shown) => {
+    mockStatus(before);
+    server.use(http[method](URL_PATH, () => {
+      mockStatus(after); // the server did apply it, only the answer was lost
+      return HttpResponse.error();
+    }));
+    const user = setup();
+
+    await user.click(await screen.findByRole("button", { name: button }));
+
+    expect(await screen.findByText(shown)).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent(/pas de connexion/i);
+    expect(screen.getByRole("button", { name: "Fermer" })).toBeEnabled();
+  });
+
+  it("drops the previous URL when a regeneration gets no answer, as it may be dead", async () => {
+    mockStatus(ACTIVE);
+    let calls = 0;
+    server.use(http.post(URL_PATH, () => (++calls === 1
+      ? HttpResponse.json({ token: "OLD", expiresAt: ACTIVE.expiresAt }, { status: 201 })
+      : HttpResponse.error())));
+    const user = setup();
+    await user.click(await screen.findByRole("button", { name: "Régénérer" }));
+    await screen.findByLabelText("Lien à partager");
+
+    await user.click(screen.getByRole("button", { name: "Régénérer" }));
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Lien à partager")).not.toBeInTheDocument();
+  });
+
   it("does not load anything while closed", async () => {
     let called = false;
     server.use(http.get(URL_PATH, () => {
