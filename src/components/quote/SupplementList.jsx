@@ -12,6 +12,9 @@ import Typography from "@mui/material/Typography";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { requiredText } from "../../utils/formRules";
+
+const MAX_PRICE = { value: 99999999.99, message: "Le prix ne peut pas dépasser 99 999 999,99" };
 
 export default function SupplementList({ fields, register, errors, append, remove }) {
   return (
@@ -51,7 +54,9 @@ export default function SupplementList({ fields, register, errors, append, remov
                 <TableRow key={field.id}>
                   <TableCell>
                     <TextField
-                      {...register(`supplements.${index}.description`)}
+                      {...register(`supplements.${index}.description`, requiredText("La description est obligatoire", 500))}
+                      error={!!errors.supplements?.[index]?.description}
+                      helperText={errors.supplements?.[index]?.description?.message}
                       variant="standard"
                       placeholder="Description"
                       size="small"
@@ -62,7 +67,7 @@ export default function SupplementList({ fields, register, errors, append, remov
                   <TableCell>
                     <TextField
                       type="number"
-                      {...register(`supplements.${index}.pricePerPerson`, { valueAsNumber: true, min: { value: 0, message: "Le prix ne peut pas être négatif" } })}
+                      {...register(`supplements.${index}.pricePerPerson`, { valueAsNumber: true, min: { value: 0, message: "Le prix ne peut pas être négatif" }, max: MAX_PRICE })}
                       error={!!errors.supplements?.[index]?.pricePerPerson}
                       helperText={errors.supplements?.[index]?.pricePerPerson?.message}
                       variant="standard"
@@ -78,7 +83,7 @@ export default function SupplementList({ fields, register, errors, append, remov
                   <TableCell>
                     <TextField
                       type="number"
-                      {...register(`supplements.${index}.totalPrice`, { valueAsNumber: true, min: { value: 0, message: "Le prix ne peut pas être négatif" } })}
+                      {...register(`supplements.${index}.totalPrice`, { valueAsNumber: true, min: { value: 0, message: "Le prix ne peut pas être négatif" }, max: MAX_PRICE })}
                       error={!!errors.supplements?.[index]?.totalPrice}
                       helperText={errors.supplements?.[index]?.totalPrice?.message}
                       variant="standard"

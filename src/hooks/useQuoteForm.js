@@ -4,9 +4,10 @@ import { quoteService } from "../services/quoteService";
 import { useSnackbar } from "./useSnackbar";
 import { getErrorMessage } from "../utils/getErrorMessage";
 import { applyServerErrors } from "../utils/applyServerErrors";
+import { sortByNumber } from "../utils/quoteRules";
 
 // Form paths that display an inline error (server 400 field errors on these are shown under the field).
-const INLINE_ERROR_FIELDS = ["title", "clientName", "destination", "participantCount", "startDate", "endDate", "pricePerPerson", "currency", "clientEmail", "accommodations.*.location", "paymentConditions.*.description", "days.*.date", "supplements.*.pricePerPerson", "supplements.*.totalPrice", "paymentConditions.*.percentage"];
+const INLINE_ERROR_FIELDS = ["title", "clientName", "destination", "participantCount", "startDate", "endDate", "pricePerPerson", "currency", "clientEmail", "accommodations.*.location", "paymentConditions.*.description", "days.*.date", "days.*.title", "supplements.*.pricePerPerson", "supplements.*.totalPrice", "paymentConditions.*.percentage"];
 
 const DEFAULT_VALUES = {
   title: "",
@@ -27,20 +28,42 @@ const DEFAULT_VALUES = {
   accommodations: [],
 };
 
+// Date inputs only understand a real yyyy-MM-dd date; anything else would show as an empty field.
+const isIsoDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v);
+const DATE_LABELS = { startDate: "Date de début", endDate: "Date de fin" };
+
+// Values the user cannot edit are derived from what is on screen.
+const toPayload = (data) => ({
+  ...data,
+  days: (data.days ?? []).map((d, i) => ({ ...d, dayNumber: i + 1 })),
+  accommodations: (data.accommodations ?? []).map((a, i) => ({ ...a, displayOrder: i + 1 })),
+  inclusions: (data.inclusions ?? []).map((inc) => ({ ...inc, included: Boolean(inc.included) })),
+  // Supplements are always saved in the quote currency (single source: the Devise field).
+  supplements: (data.supplements ?? []).map((s) => ({ ...s, currency: data.currency })),
+});
+
 export function useQuoteForm() {
   const [extracting, setExtracting] = useState(false);
   const [activeDay, setActiveDay] = useState(0);
   const [saving, setSaving] = useState(false);
   const { showSuccess, showError, SnackbarComponent } = useSnackbar();
 
-  const { register, control, handleSubmit: rhfHandleSubmit, reset, watch, setValue, setError, formState: { errors, isDirty } } =
+  const { register, control, handleSubmit: rhfHandleSubmit, reset, watch, setValue, getValues, setError, clearErrors, formState: { errors, isDirty } } =
     useForm({ defaultValues: DEFAULT_VALUES });
 
-  // Supplements are always saved in the quote currency (single source: the Devise field).
-  const handleSubmit = (onValid) =>
-    rhfHandleSubmit((data) =>
-      onValid({ ...data, supplements: (data.supplements ?? []).map((s) => ({ ...s, currency: data.currency })) }),
-    );
+  // The day panels are hidden behind tabs: open the first one that has an error.
+  function showDayWithError(dayIndexes) {
+    const first = dayIndexes.map(Number).filter(Number.isInteger).sort((x, y) => x - y)[0];
+    if (first !== undefined) setActiveDay(first);
+  }
+
+  const handleSubmit = (onValid) => (event) => {
+    clearErrors(); // drop server errors of the previous attempt, they would block this one
+    return rhfHandleSubmit(
+      (data) => onValid(toPayload(data)),
+      (invalid) => showDayWithError(Object.keys(invalid.days ?? {})),
+    )(event);
+  };
 
   const destination = watch("destination");
   const coverImageUrl = watch("coverImageUrl");
@@ -53,8 +76,17 @@ export function useQuoteForm() {
 
   // Server 400 field errors go inline; anything else is toasted (French text only).
   function handleServerError(err) {
-    const toast = applyServerErrors(err, setError, INLINE_ERROR_FIELDS);
-    if (toast) showError(toast);
+    const days = [];
+    const setFieldError = (name, error) => {
+      if (name.startsWith("days.")) days.push(name.split(".")[1]);
+      setError(name, error);
+    };
+    const toast = applyServerErrors(err, setFieldError, INLINE_ERROR_FIELDS);
+    showDayWithError(days);
+    if (toast) {
+      showError(toast);
+      setError("root.server", { message: toast }); // stays on screen after the toast closes
+    }
   }
 
   async function handlePdfExtract(file) {
@@ -62,9 +94,23 @@ export function useQuoteForm() {
     try {
       const extracted = await quoteService.extract(file);
       // keepDefaultValues: extracted data must count as unsaved changes (isDirty) so useBlocker warns
-      reset(extracted, { keepDefaultValues: true });
+      // The PDF never contains the client email or the cover image: keep what is already there.
+      const values = {
+        ...extracted,
+        days: sortByNumber(extracted.days, "dayNumber"),
+        accommodations: sortByNumber(extracted.accommodations, "displayOrder"),
+        clientEmail: getValues("clientEmail"),
+        coverImageUrl: getValues("coverImageUrl"),
+      };
+      const badDates = Object.keys(DATE_LABELS).filter((name) => values[name] && !isIsoDate(values[name]));
+      badDates.forEach((name) => (values[name] = ""));
+      reset(values, { keepDefaultValues: true });
       setActiveDay(0);
-      showSuccess("PDF extrait avec succès ! Vérifiez les données.");
+      if (badDates.length) {
+        showError(`${badDates.map((name) => DATE_LABELS[name]).join(" et ")} non reconnue dans le PDF : à saisir manuellement.`);
+      } else {
+        showSuccess("PDF extrait avec succès ! Vérifiez les données.");
+      }
     } catch (err) {
       showError(getErrorMessage(err));
     } finally {

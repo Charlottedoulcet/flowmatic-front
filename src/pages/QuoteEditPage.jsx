@@ -17,7 +17,7 @@ import QuoteHistory from "../components/quote/QuoteHistory";
 import QuoteFormBody from "../components/quote/QuoteFormBody";
 import { useQuoteForm } from "../hooks/useQuoteForm";
 import { quoteService } from "../services/quoteService";
-import { canDeleteQuote, deleteBlockedReason, editBlockedReason } from "../utils/quoteRules";
+import { canDeleteQuote, deleteBlockedReason, editBlockedReason, sortByNumber } from "../utils/quoteRules";
 import { getErrorMessage } from "../utils/getErrorMessage";
 
 export default function QuoteEditPage() {
@@ -57,7 +57,8 @@ export default function QuoteEditPage() {
         setSignedAt(quote.signedAt ?? null);
         const sortedQuote = {
           ...quote,
-          days: [...(quote.days ?? [])].sort((a, b) => a.dayNumber - b.dayNumber),
+          days: sortByNumber(quote.days, "dayNumber"),
+          accommodations: sortByNumber(quote.accommodations, "displayOrder"),
         };
         reset(sortedQuote);
         setActiveDay(0);
@@ -130,6 +131,7 @@ export default function QuoteEditPage() {
       ) : (
         <QuoteFormBody
           {...form}
+          confirmExtract // the saved quote would be overwritten
           pdfSubtitle="— ou modifier les champs ci-dessous —"
           submitLabel="Enregistrer les modifications"
           onDelete={() => setDeleteDialog(true)}

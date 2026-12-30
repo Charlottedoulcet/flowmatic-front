@@ -106,6 +106,7 @@ describe("QuoteCreatePage fields required by the server", () => {
     await fillValid(user);
     await user.click(screen.getByTitle("Ajouter un hébergement"));
     await user.type(screen.getByPlaceholderText("Lieu"), "Antigua");
+    await user.type(screen.getByPlaceholderText("Nom"), "Casa");
     await user.click(screen.getByRole("button", SUBMIT));
 
     expect(await screen.findByText("Le lieu est requis (serveur)")).toBeInTheDocument();
@@ -210,6 +211,8 @@ describe("QuoteCreatePage payment percentage server error", () => {
     await fillValid(user);
     await user.click(screen.getByTitle("Ajouter une condition"));
     await user.type(screen.getByPlaceholderText("Description"), "Acompte");
+    await user.type(screen.getByPlaceholderText("20"), "20");
+    await user.type(screen.getByPlaceholderText(/À la réservation/), "à la réservation");
     await user.click(screen.getByRole("button", SUBMIT));
 
     expect(await screen.findByText("Pourcentage refusé par le serveur")).toBeInTheDocument();
@@ -235,6 +238,7 @@ describe("QuoteCreatePage supplement currency", () => {
     await user.clear(field);
     await user.type(field, currency);
     await user.click(screen.getByTitle("Ajouter un supplément"));
+    await user.type(screen.getByPlaceholderText("Description"), "Extra");
     if (changeTo) {
       await user.clear(field);
       await user.type(field, changeTo);
