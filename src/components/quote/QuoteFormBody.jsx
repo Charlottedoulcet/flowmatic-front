@@ -1,3 +1,4 @@
+import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Divider from "@mui/material/Divider";
@@ -12,8 +13,11 @@ import InclusionList from "./InclusionList";
 import PaymentConditionList from "./PaymentConditionList";
 import PdfUploadZone from "./PdfUploadZone";
 import SupplementList from "./SupplementList";
+import { listFormErrors } from "../../utils/listFormErrors";
 
 export default function QuoteFormBody({ register, control, errors, setValue, destination, coverImageUrl, dayFields, appendDay, removeDay, inclusionFields, appendInclusion, removeInclusion, paymentFields, appendPayment, removePayment, supplementFields, appendSupplement, removeSupplement, accommodationFields, appendAccommodation, removeAccommodation, extracting, handlePdfExtract, pdfSubtitle, activeDay, setActiveDay, saving, submitLabel, onCancel, onDelete }) {
+  const errorList = listFormErrors(errors);
+
   return (
     <>
       <PdfUploadZone onExtract={handlePdfExtract} loading={extracting} />
@@ -39,11 +43,22 @@ export default function QuoteFormBody({ register, control, errors, setValue, des
         <Divider sx={{ my: 4 }} />
 
         <Box>
-          <InclusionList fields={inclusionFields} register={register} append={appendInclusion} remove={removeInclusion} />
+          <InclusionList fields={inclusionFields} register={register} errors={errors} append={appendInclusion} remove={removeInclusion} />
           <PaymentConditionList fields={paymentFields} register={register} errors={errors} append={appendPayment} remove={removePayment} />
           <SupplementList fields={supplementFields} register={register} errors={errors} append={appendSupplement} remove={removeSupplement} />
           <AccommodationList fields={accommodationFields} register={register} errors={errors} append={appendAccommodation} remove={removeAccommodation} />
         </Box>
+
+        {errorList.length > 0 && (
+          <Alert severity="error" role="status" sx={{ mt: 3 }}>
+            Le devis n'a pas été enregistré. À corriger :
+            <ul>
+              {errorList.map((line, i) => (
+                <li key={i}>{line}</li>
+              ))}
+            </ul>
+          </Alert>
+        )}
 
         <Box sx={{ display: "flex", justifyContent: "space-between", mt: 4, pt: 3, borderTop: "1px solid", borderColor: "divider" }}>
           <Box>

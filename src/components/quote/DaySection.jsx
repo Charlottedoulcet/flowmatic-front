@@ -34,8 +34,9 @@ export default function DaySection({ index, register, errors, onRemove }) {
           <TextField
             placeholder="ex: Bienvenue au Guatemala !"
             size="small"
-            {...register(`days.${index}.title`, { required: true })}
+            {...register(`days.${index}.title`, { required: "Le titre du jour est obligatoire" })}
             error={!!dayErrors.title}
+            helperText={dayErrors.title?.message}
             fullWidth
           />
         </Box>

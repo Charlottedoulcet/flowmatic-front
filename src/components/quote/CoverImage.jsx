@@ -111,7 +111,11 @@ export default function CoverImage({ setValue, destination, currentImageUrl }) {
             }}
           >
             <Box sx={{ display: "flex", gap: 1 }}>
-              <TextField label="Destination ou mot-clé" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleSearch()} size="small" fullWidth placeholder="ex: Guatemala jungle" />
+              <TextField label="Destination ou mot-clé" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => {
+                if (e.key !== "Enter") return;
+                e.preventDefault(); // otherwise the browser submits the whole quote form
+                handleSearch();
+              }} size="small" fullWidth placeholder="ex: Guatemala jungle" />
               <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 0.5 }}>
                 <Button variant="contained" onClick={handleSearch} disabled={searching || !query.trim()} startIcon={searching ? <CircularProgress size={16} color="inherit" /> : <SearchIcon />} sx={{ whiteSpace: "nowrap" }}>
                   Chercher image

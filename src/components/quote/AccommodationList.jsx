@@ -12,6 +12,7 @@ import Typography from "@mui/material/Typography";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { maxText, requiredText } from "../../utils/formRules";
 
 export default function AccommodationList({ fields, register, errors, append, remove }) {
   return (
@@ -24,7 +25,7 @@ export default function AccommodationList({ fields, register, errors, append, re
         <Table size="small">
           <TableHead>
             <TableRow>
-              <TableCell>Nom</TableCell>
+              <TableCell>Nom *</TableCell>
               <TableCell>Lieu *</TableCell>
               <TableCell sx={{ width: 100 }}>Catégorie</TableCell>
               <TableCell>Description</TableCell>
@@ -54,7 +55,9 @@ export default function AccommodationList({ fields, register, errors, append, re
                 <TableRow key={field.id}>
                   <TableCell>
                     <TextField
-                      {...register(`accommodations.${index}.name`)}
+                      {...register(`accommodations.${index}.name`, requiredText("Le nom de l'hébergement est obligatoire", 255))}
+                      error={!!errors.accommodations?.[index]?.name}
+                      helperText={errors.accommodations?.[index]?.name?.message}
                       variant="standard"
                       placeholder="Nom"
                       size="small"
@@ -64,7 +67,7 @@ export default function AccommodationList({ fields, register, errors, append, re
                   </TableCell>
                   <TableCell>
                     <TextField
-                      {...register(`accommodations.${index}.location`, { required: "Le lieu est obligatoire" })}
+                      {...register(`accommodations.${index}.location`, requiredText("Le lieu est obligatoire", 255))}
                       error={!!errors.accommodations?.[index]?.location}
                       helperText={errors.accommodations?.[index]?.location?.message}
                       variant="standard"
@@ -76,7 +79,7 @@ export default function AccommodationList({ fields, register, errors, append, re
                   </TableCell>
                   <TableCell>
                     <TextField
-                      {...register(`accommodations.${index}.rating`)}
+                      {...register(`accommodations.${index}.rating`, maxText(50))}
                       variant="standard"
                       placeholder="ex: 4*"
                       size="small"
@@ -85,7 +88,7 @@ export default function AccommodationList({ fields, register, errors, append, re
                   </TableCell>
                   <TableCell>
                     <TextField
-                      {...register(`accommodations.${index}.description`)}
+                      {...register(`accommodations.${index}.description`, maxText(5000))}
                       variant="standard"
                       placeholder="Description"
                       size="small"

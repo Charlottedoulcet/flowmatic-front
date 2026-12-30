@@ -29,6 +29,7 @@ export default function QuoteEditPage() {
   const [loadError, setLoadError] = useState(null);
   const [deleteDialog, setDeleteDialog] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [pendingPdf, setPendingPdf] = useState(null);
   const [status, setStatus] = useState(null);
   const [signedAt, setSignedAt] = useState(null);
 
@@ -130,6 +131,7 @@ export default function QuoteEditPage() {
       ) : (
         <QuoteFormBody
           {...form}
+          handlePdfExtract={setPendingPdf} // confirm before overwriting the saved quote
           pdfSubtitle="— ou modifier les champs ci-dessous —"
           submitLabel="Enregistrer les modifications"
           onDelete={() => setDeleteDialog(true)}
@@ -137,6 +139,27 @@ export default function QuoteEditPage() {
       )}
 
       <QuoteHistory quoteId={id} refreshKey={status} />
+
+      <Dialog open={Boolean(pendingPdf)} onClose={() => setPendingPdf(null)} maxWidth="xs" fullWidth>
+        <DialogTitle sx={{ color: "text.primary" }}>Remplacer les données du devis ?</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Les informations actuelles seront remplacées par celles du PDF. L'e-mail du client et l'image de couverture sont conservés.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPendingPdf(null)}>Annuler</Button>
+          <Button
+            variant="contained"
+            onClick={() => {
+              setPendingPdf(null);
+              form.handlePdfExtract(pendingPdf);
+            }}
+          >
+            Remplacer
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <Dialog open={deleteDialog} onClose={() => setDeleteDialog(false)} maxWidth="xs" fullWidth>
         <DialogTitle sx={{ color: "text.primary" }}>Supprimer ce devis ?</DialogTitle>

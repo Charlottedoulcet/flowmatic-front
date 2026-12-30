@@ -15,8 +15,9 @@ import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import RemoveIcon from "@mui/icons-material/Remove";
+import { requiredText } from "../../utils/formRules";
 
-export default function InclusionList({ fields, register, append, remove }) {
+export default function InclusionList({ fields, register, errors, append, remove }) {
   return (
     <Accordion defaultExpanded={fields.length > 0}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -63,7 +64,9 @@ export default function InclusionList({ fields, register, append, remove }) {
                 <TableRow key={field.id}>
                   <TableCell>
                     <TextField
-                      {...register(`inclusions.${index}.description`)}
+                      {...register(`inclusions.${index}.description`, requiredText("La description est obligatoire", 5000))}
+                      error={!!errors?.inclusions?.[index]?.description}
+                      helperText={errors?.inclusions?.[index]?.description?.message}
                       variant="standard"
                       placeholder="Description"
                       size="small"

@@ -16,3 +16,19 @@ describe("CoverImage errors", () => {
     expect(screen.queryByText(/Pexels/)).not.toBeInTheDocument();
   });
 });
+
+describe("CoverImage Enter key", () => {
+  it("searches without submitting the surrounding quote form", async () => {
+    unsplashService.search.mockResolvedValue([]);
+    const onSubmit = vi.fn((e) => e.preventDefault());
+    render(
+      <form onSubmit={onSubmit}>
+        <CoverImage setValue={vi.fn()} destination="Paris" />
+        <button type="submit">save</button>
+      </form>,
+    );
+    await userEvent.type(screen.getByLabelText("Destination ou mot-clé"), "{Enter}");
+    expect(unsplashService.search).toHaveBeenCalledWith("Paris");
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});

@@ -12,8 +12,21 @@ import Typography from "@mui/material/Typography";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { requiredText } from "../../utils/formRules";
 
 const PERCENT_MSG = "Le pourcentage doit être compris entre 0 et 100";
+
+const percentageRules = {
+  valueAsNumber: true,
+  validate: {
+    required: (v) => !Number.isNaN(v ?? NaN) || "Le pourcentage est obligatoire",
+    range: (v) => (v >= 0.01 && v <= 100) || PERCENT_MSG,
+    total: (_, { paymentConditions }) =>
+      // compared in cents to avoid floating point noise
+      Math.round(paymentConditions.reduce((sum, p) => sum + (p.percentage || 0), 0) * 100) <= 10000 ||
+      "La somme des pourcentages ne peut pas dépasser 100",
+  },
+};
 
 export default function PaymentConditionList({ fields, register, errors, append, remove }) {
   return (
@@ -53,7 +66,7 @@ export default function PaymentConditionList({ fields, register, errors, append,
                 <TableRow key={field.id}>
                   <TableCell>
                     <TextField
-                      {...register(`paymentConditions.${index}.description`, { required: "La description est obligatoire" })}
+                      {...register(`paymentConditions.${index}.description`, requiredText("La description est obligatoire", 500))}
                       error={!!errors.paymentConditions?.[index]?.description}
                       helperText={errors.paymentConditions?.[index]?.description?.message}
                       variant="standard"
@@ -66,7 +79,7 @@ export default function PaymentConditionList({ fields, register, errors, append,
                   <TableCell>
                     <TextField
                       type="number"
-                      {...register(`paymentConditions.${index}.percentage`, { valueAsNumber: true, min: { value: 0, message: PERCENT_MSG }, max: { value: 100, message: PERCENT_MSG } })}
+                      {...register(`paymentConditions.${index}.percentage`, percentageRules)}
                       variant="standard"
                       placeholder="20"
                       size="small"
@@ -77,9 +90,11 @@ export default function PaymentConditionList({ fields, register, errors, append,
                   </TableCell>
                   <TableCell>
                     <TextField
-                      {...register(`paymentConditions.${index}.dueDateDescription`)}
+                      {...register(`paymentConditions.${index}.dueDateDescription`, requiredText("La date d'échéance est obligatoire", 255))}
+                      error={!!errors.paymentConditions?.[index]?.dueDateDescription}
+                      helperText={errors.paymentConditions?.[index]?.dueDateDescription?.message}
                       variant="standard"
-                      placeholder="ex: À la réservation"
+                      placeholder="ex: À la réservation *"
                       size="small"
                       fullWidth
                       slotProps={{ input: { disableUnderline: true } }}
