@@ -16,7 +16,7 @@
 
 The project was developed as a final bootcamp project following a professional workflow with **React**, **MUI (Material UI)**, **React Hook Form**, and **JWT authentication with role-based access control**.
 
-The app communicates with a Spring Boot backend ([see Backend repository](./readme_back.md)) that manages authentication, quotes, employees and agency settings.
+The app communicates with a Spring Boot backend ([flowmatic-back](https://github.com/Charlottedoulcet/flowmatic-back)) that manages authentication, quotes, employees and agency settings. Architecture, API and business rules are in [ARCHI.md](https://github.com/Charlottedoulcet/flowmatic-back/blob/dev/ARCHI.md).
 
 ### 🎯 Project Goals
 
@@ -33,8 +33,9 @@ The app communicates with a Spring Boot backend ([see Backend repository](./read
 ## ✨ Main Features
 
 - 🔐 **JWT Authentication** — login, register, persistent session via localStorage
-- 👥 **Role-based access** — ADMIN sees employee management, EMPLOYEE sees their quotes
-- 📊 **Dashboard** — quote stats by status + recent quotes with status change actions
+- 👥 **Role-based access** — ADMIN manages employees and agency settings, EMPLOYEE works on quotes
+- 📊 **Dashboard** — stats and revenue per currency, search, status filter, pagination, "mine" or whole agency
+- 🔄 **Status changes** — with a history timeline
 - 📝 **Quote creation** — multi-step form with PDF upload + AI extraction prefill
 - ✏️ **Quote editor** — edit all quote sections (days, inclusions, payments, supplements, accommodations)
 - 👀 **Quote preview** — branded, client-ready quote page using agency colors and logo
@@ -43,6 +44,8 @@ The app communicates with a Spring Boot backend ([see Backend repository](./read
 - 🖼️ **Cover image picker** — search Unsplash via backend or upload a custom image to Cloudinary
 - 🏢 **Agency settings** — logo upload, brand colors (color pickers), terms & conditions (ADMIN only)
 - 👤 **Employee management** — create, edit, delete employees (ADMIN only)
+- 🔗 **Public share link** — a client opens a read-only quote without an account
+- 💾 **Unsaved changes warning** on the quote forms and terms and conditions
 - 🛡️ **Protected routes** — public / authenticated / role-gated pages
 
 ---
@@ -59,115 +62,34 @@ The app communicates with a Spring Boot backend ([see Backend repository](./read
 | Axios                    | HTTP client with JWT interceptors            |
 | Vite 8                   | Dev server and production bundler            |
 | Vitest + Testing Library | Unit and component tests                     |
-| CSS Modules              | Scoped component-level styles                |
 | ESLint                   | Code quality and consistency                 |
 
 ---
 
 ## 📁 Project Structure
 
-<details>
-<summary><strong>Click to expand full structure</strong></summary>
-
 ```
 src/
-│
-├── components/
-│   ├── dashboard/               # Dashboard-specific components
-│   │   ├── StatCard.jsx           → Stats card (quote counts by status)
-│   │   ├── RecentQuoteList.jsx    → Recent quotes table
-│   │   ├── StatusChangeDialog.jsx → Change quote status dialog
-│   │   └── DeleteQuoteDialog.jsx  → Delete quote confirmation
-│   │
-│   ├── employees/               # Employee management components
-│   │   ├── EmployeeTable.jsx      → List employees
-│   │   ├── EmployeeFormDialog.jsx → Create / edit employee dialog
-│   │   └── DeleteEmployeeDialog.jsx
-│   │
-│   ├── layout/                  # App-level layout
-│   │   └── Navbar.jsx             → Sidebar nav (role-based menu items)
-│   │
-│   ├── quote/                   # Quote form components
-│   │   ├── QuoteFormBody.jsx      → Main form container
-│   │   ├── GeneralInfo.jsx        → Client info, destination, dates
-│   │   ├── CoverImage.jsx         → Image selector (Unsplash / Cloudinary upload)
-│   │   ├── PdfUploadZone.jsx      → PDF drop zone + extraction trigger
-│   │   ├── DayTabs.jsx            → Tab UI for each day
-│   │   ├── DaySection.jsx         → Single day (itinerary, transport, accommodation)
-│   │   ├── InclusionList.jsx      → Included / excluded items
-│   │   ├── PaymentConditionList.jsx → Payment terms
-│   │   ├── SupplementList.jsx     → Optional extras
-│   │   ├── AccommodationList.jsx  → Hotel showcase
-│   │   └── preview/             # Quote preview sub-components
-│   │       ├── PreviewTopBar.jsx    → Top bar with "Télécharger PDF" button
-│   │       ├── PreviewCoverImage.jsx
-│   │       ├── PreviewInfoGrid.jsx
-│   │       ├── PreviewDayProgram.jsx
-│   │       ├── PreviewInclusions.jsx
-│   │       ├── PreviewPaymentConditions.jsx
-│   │       ├── PreviewSupplements.jsx
-│   │       ├── PreviewAccommodations.jsx
-│   │       ├── PreviewTermsConditions.jsx
-│   │       └── SectionTitle.jsx
-│   │
-│   ├── settings/                # Agency settings components
-│   │   ├── AgencyLogo.jsx         → Logo upload (Cloudinary)
-│   │   ├── BrandColors.jsx        → Primary / secondary color pickers
-│   │   └── TermsConditions.jsx    → T&C textarea
-│   │
-│   └── shared/                  # Shared reusable components
-│       ├── StatusChip.jsx         → Color-coded status badge
-│       └── FormLabel.jsx          → Custom MUI form label
-│
-├── context/                     # Auth state management
-│   ├── authContext.js             → createContext definition
-│   ├── AuthContext.jsx            → Provider (token, user, login, logout)
-│   └── useAuth.js                 → Hook to access auth context
-│
-├── hooks/                       # Custom hooks
-│   ├── useQuoteForm.js            → Quote form state (React Hook Form)
-│   └── useSnackbar.jsx            → Toast notifications (MUI Snackbar)
-│
-├── pages/                       # Page-level components (one per route)
-│   ├── LoginPage.jsx
-│   ├── RegisterPage.jsx           → Register agency + admin account
-│   ├── DashboardPage.jsx          → Stats + recent quotes
-│   ├── QuoteCreatePage.jsx        → Create quote (with PDF upload)
-│   ├── QuoteEditPage.jsx          → Edit existing quote
-│   ├── QuotePreviewPage.jsx       → Branded client-facing preview + PDF export
-│   ├── SettingsPage.jsx           → Agency settings (ADMIN)
-│   └── EmployeesPage.jsx          → Employee management (ADMIN)
-│
-├── routes/                      # Routing configuration
-│   ├── router.jsx                 → All route definitions
-│   ├── ProtectedRoute.jsx         → Requires authentication
-│   ├── ProtectedLayout.jsx        → Layout wrapper for authenticated pages
-│   └── RoleRoute.jsx              → Requires specific role (ADMIN)
-│
-├── services/                    # API communication layer
-│   ├── api.js                     → Axios instance + JWT interceptors + 401 handling
-│   ├── authService.js             → POST /auth/register, /auth/login
-│   ├── quoteService.js            → Quote CRUD + extract
-│   ├── userService.js             → Employee CRUD
-│   ├── agencyService.js           → Agency settings GET/PUT
-│   ├── uploadService.js           → Image upload to Cloudinary
-│   └── unsplashService.js         → Unsplash image search
-│
-├── styles/                      # Global styling
-│   └── theme.js                   → MUI theme (colors, typography, spacing)
-│
-├── utils/                       # Utility functions
-│   ├── formatData.js              → Data formatting helpers
-│   └── statusConfig.js            → Quote status labels and colors
-│
-├── App.jsx                      # Root component (RouterProvider)
-├── main.jsx                     # Entry point (providers + render)
-└── index.html                   # HTML template
+├── pages/        # one per route
+├── components/   # by feature: dashboard, employees, layout, quote, settings, shared
+├── routes/       # router and route guards
+├── context/      # auth state
+├── services/     # Axios instance and API calls
+├── hooks/  utils/  styles/
+└── test/         # Vitest setup and MSW server
 ```
 
-> Components are organized **by feature** (quote, dashboard, employees, settings) to keep related code co-located and easy to navigate.
+---
 
-</details>
+## 🐳 Run everything with Docker (recommended)
+
+The Compose stack (Postgres + back + front) lives in the separate **`flowmatic-infra`** repository (private), next to this repo:
+
+```bash
+cd ../flowmatic-infra && cp .env.example .env && docker compose up --build
+```
+
+The app is then served at `http://localhost:5173`. `VITE_API_URL` is baked in at build time (build arg). The manual setup below still works.
 
 ---
 
@@ -175,16 +97,16 @@ src/
 
 ### Prerequisites
 
-- **Node.js 18** or higher
-- **npm 9** or higher
-- The **Backend** running at `http://localhost:8080` ([see Backend readme](./readme_back.md))
+- **Node.js 22** (a recent 22.x: the test environment needs 22.22.2 or later)
+- **npm**
+- The **Backend** running at `http://localhost:8080` ([setup](https://github.com/Charlottedoulcet/flowmatic-back#readme))
 
 ### Steps
 
 1. **Clone the repository**
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Charlottedoulcet/flowmatic-front.git
 cd flowmatic-front
 ```
 
@@ -218,6 +140,7 @@ App available at `http://localhost:5173`.
 | `npm run dev`     | Start dev server with hot reload |
 | `npm run build`   | Compile for production           |
 | `npm run preview` | Preview the production build     |
+| `npm test`        | Run the tests (Vitest)           |
 | `npm run lint`    | Check code quality with ESLint   |
 
 ---
@@ -228,12 +151,13 @@ App available at `http://localhost:5173`.
 | --------------------- | ------------------- | ------------- |
 | `/login`              | Login               | 🌐 Public     |
 | `/register`           | Register            | 🌐 Public     |
-| `/dashboard`          | Dashboard           | 🔒 Auth       |
-| `/quotes/new`         | Create Quote        | 🔒 Auth       |
-| `/quotes/:id/edit`    | Edit Quote          | 🔒 Auth       |
+| `/dashboard`          | Dashboard           | 🔒 EMPLOYEE (admin-only accounts go to `/employees`) |
+| `/quotes/new`         | Create Quote        | 🔒 EMPLOYEE   |
+| `/quotes/:id/edit`    | Edit Quote          | 🔒 EMPLOYEE   |
 | `/quotes/:id/preview` | Quote Preview + PDF | 🔒 Auth       |
 | `/settings`           | Agency Settings     | 👑 ADMIN only |
 | `/employees`          | Employees           | 👑 ADMIN only |
+| `/p/:token`           | Shared quote        | 🌐 Public     |
 
 ---
 
@@ -244,7 +168,7 @@ App available at `http://localhost:5173`.
 
 The frontend communicates with the REST API via **Axios**. The base URL is configured via `VITE_API_URL`.
 
-JWT tokens are automatically injected into every request via an Axios **request interceptor** in `api.js`. On a `401` response, the interceptor logs the user out and redirects to `/login`.
+JWT tokens are automatically injected into every request via an Axios **request interceptor** in `api.js`. On a `401` response, the interceptor logs the user out and redirects to `/login`. A tab never sends another account's token.
 
 | Service              | Description                                        |
 | -------------------- | -------------------------------------------------- |
@@ -254,6 +178,8 @@ JWT tokens are automatically injected into every request via an Axios **request 
 | `agencyService.js`   | Get and update agency settings (logo, colors, T&C) |
 | `uploadService.js`   | Upload images to Cloudinary via backend            |
 | `unsplashService.js` | Search cover images via Unsplash                   |
+| `shareService.js`    | Create, read and revoke public share links         |
+| `publicQuoteService.js` | Read a shared quote without authentication      |
 
 </details>
 
@@ -263,7 +189,7 @@ JWT tokens are automatically injected into every request via an Axios **request 
 
 Auth state is managed with a **React Context** (`AuthContext`):
 
-- On login, the JWT token and user info (`userId`, `agencyId`, `firstName`, `roles`) are stored in `localStorage` and the context.
+- On login, the JWT token and user info (`userId`, `agencyId`, names, `roles`) are stored in `localStorage` and the context.
 - `ProtectedRoute` redirects unauthenticated users to `/login`.
 - `RoleRoute` restricts access to ADMIN-only pages (Settings, Employees).
 - The `Navbar` adapts its menu items based on the user's role.
@@ -287,6 +213,20 @@ The **QuotePreviewPage** includes a **"Télécharger PDF"** button (in `PreviewT
 
 ---
 
+## ⚙️ CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on push and pull requests to `dev` and `main`:
+
+- **test**: Node 22, `npm ci`, `npm run lint`, `npx vitest run`, `npm run build`.
+- **docker**: `docker build .` (no push).
+
+Run the same locally:
+
+```bash
+npm ci && npm run lint && npx vitest run && npm run build
+docker build .
+```
+
 ## 👩‍💻 Team
 
 | Developer                   | GitHub                                                   | LinkedIn                                                        |
@@ -299,10 +239,9 @@ The **QuotePreviewPage** includes a **"Télécharger PDF"** button (in `PreviewT
 
 ## 🌱 Possible Future Improvements
 
-- 👥 **CRUD Clients** — contact book per agency (name, email, history)
-- 📧 **Send quote by email** — send the quote preview directly to the client from the app
-- 🌍 **Internationalization (i18n)** — French / English support
-- 🌗 **Dark / light theme toggle**
-- 🔗 **Client-facing public quote link** — shareable read-only link for clients to view and accept a quote
-- 🗂️ **Drag-and-drop day reordering** in the quote editor
-- 🍪 **Secure token storage** — move from localStorage to HTTP-only cookies
+- 👥 **Customer book** per agency
+- 📧 **Send quote by email**
+- ✅ **Online acceptance** of a shared quote
+- 🌍 **Internationalization (i18n)** — French / English
+- 🌗 **Dark / light theme**
+- 🗂️ **Drag-and-drop day reordering**

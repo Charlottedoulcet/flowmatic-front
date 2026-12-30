@@ -11,6 +11,7 @@ import FormControlLabel from "@mui/material/FormControlLabel";
 import FormGroup from "@mui/material/FormGroup";
 import FormHelperText from "@mui/material/FormHelperText";
 import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
 
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/useAuth";
@@ -18,6 +19,8 @@ import { useSnackbar } from "../../hooks/useSnackbar";
 import { userService } from "../../services/userService";
 import FormLabel from "../shared/FormLabel";
 import RoleChangedDialog from "./RoleChangedDialog";
+import { applyServerErrors } from "../../utils/applyServerErrors";
+import { PASSWORD_RULES } from "../../utils/formRules";
 
 const DEFAULTS = { firstName: "", lastName: "", email: "", password: "", roles: ["EMPLOYEE"] };
 
@@ -34,6 +37,7 @@ export default function EmployeeFormDialog({ open, employee, onSaved, onClose })
     reset,
     watch,
     setValue,
+    setError,
     formState: { errors },
   } = useForm({ defaultValues: DEFAULTS });
 
@@ -62,7 +66,7 @@ export default function EmployeeFormDialog({ open, employee, onSaved, onClose })
     } else {
       reset(DEFAULTS);
     }
-  }, [open, employee]);
+  }, [open, employee, isEdit, reset]);
 
   async function onSubmit(data) {
     if (data.roles.length === 0) return;
@@ -82,8 +86,8 @@ export default function EmployeeFormDialog({ open, employee, onSaved, onClose })
         onSaved(created);
       }
     } catch (err) {
-      const msg = err.response?.data?.message ?? "Erreur lors de l'enregistrement";
-      showError(msg);
+      const msg = applyServerErrors(err, setError, ["firstName", "lastName", "email", "password"]);
+      if (msg) showError(msg);
     } finally {
       setSaving(false);
     }
@@ -94,21 +98,22 @@ export default function EmployeeFormDialog({ open, employee, onSaved, onClose })
       <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
         <DialogTitle>{isEdit ? "Modifier l'employé" : "Nouvel employé"}</DialogTitle>
         <DialogContent>
-          <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
+          <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)} sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
             <Box sx={{ display: "flex", gap: 2 }}>
               <Box sx={{ flex: 1 }}>
-                <FormLabel>Prénom *</FormLabel>
-                <TextField fullWidth size="small" {...register("firstName", { required: "Prénom requis" })} error={!!errors.firstName} helperText={errors.firstName?.message} />
+                <FormLabel htmlFor="employee-first-name">Prénom *</FormLabel>
+                <TextField id="employee-first-name" fullWidth size="small" {...register("firstName", { required: "Prénom requis" })} error={!!errors.firstName} helperText={errors.firstName?.message} />
               </Box>
               <Box sx={{ flex: 1 }}>
-                <FormLabel>Nom *</FormLabel>
-                <TextField fullWidth size="small" {...register("lastName", { required: "Nom requis" })} error={!!errors.lastName} helperText={errors.lastName?.message} />
+                <FormLabel htmlFor="employee-last-name">Nom *</FormLabel>
+                <TextField id="employee-last-name" fullWidth size="small" {...register("lastName", { required: "Nom requis" })} error={!!errors.lastName} helperText={errors.lastName?.message} />
               </Box>
             </Box>
 
             <Box>
-              <FormLabel>Email *</FormLabel>
+              <FormLabel htmlFor="employee-email">Email *</FormLabel>
               <TextField
+id="employee-email"
                 fullWidth
                 size="small"
                 type="email"
@@ -122,14 +127,15 @@ export default function EmployeeFormDialog({ open, employee, onSaved, onClose })
             </Box>
 
             <Box>
-              <FormLabel>{isEdit ? "Mot de passe (vide = inchangé)" : "Mot de passe *"}</FormLabel>
+              <FormLabel htmlFor="employee-password">{isEdit ? "Mot de passe (vide = inchangé)" : "Mot de passe *"}</FormLabel>
               <TextField
+id="employee-password"
                 fullWidth
                 size="small"
                 type="password"
                 {...register("password", {
                   required: isEdit ? false : "Mot de passe requis",
-                  minLength: { value: 6, message: "Minimum 6 caractères" },
+                  ...PASSWORD_RULES,
                 })}
                 error={!!errors.password}
                 helperText={errors.password?.message}
@@ -137,8 +143,8 @@ export default function EmployeeFormDialog({ open, employee, onSaved, onClose })
             </Box>
 
             <Box>
-              <FormLabel>Rôles * (au moins un)</FormLabel>
-              <FormGroup row>
+              <Typography variant="formLabel" id="employee-roles">Rôles * (au moins un)</Typography>
+              <FormGroup row role="group" aria-labelledby="employee-roles">
                 <FormControlLabel control={<Checkbox checked={selectedRoles.includes("EMPLOYEE")} onChange={() => toggleRole("EMPLOYEE")} />} label="Employé" />
                 <FormControlLabel control={<Checkbox checked={selectedRoles.includes("ADMIN")} onChange={() => toggleRole("ADMIN")} />} label="Administrateur" />
               </FormGroup>

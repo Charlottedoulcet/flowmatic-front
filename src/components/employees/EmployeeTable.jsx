@@ -9,8 +9,13 @@ import TableHead from "@mui/material/TableHead";
 import TableRow from "@mui/material/TableRow";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
+import AddIcon from "@mui/icons-material/Add";
+import GroupOutlinedIcon from "@mui/icons-material/GroupOutlined";
+import EmptyState from "../shared/EmptyState";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
+
+const SELF_DELETE = "Vous ne pouvez pas supprimer votre propre compte";
 
 function formatRole(roles) {
   const labels = [];
@@ -19,11 +24,16 @@ function formatRole(roles) {
   return labels.join(", ") || "—";
 }
 
-export default function EmployeeTable({ employees, onEdit, onDelete }) {
+export default function EmployeeTable({ employees, currentUserId, onAdd, onEdit, onDelete }) {
   if (employees.length === 0) {
     return (
-      <Paper sx={{ borderRadius: 2, py: 8, textAlign: "center" }}>
-        <Typography color="text.secondary">Aucun employé pour le moment.</Typography>
+      <Paper sx={{ borderRadius: 2 }}>
+        <EmptyState
+          icon={GroupOutlinedIcon}
+          title="Aucun employé pour le moment"
+          description="Invitez vos collègues pour qu'ils puissent créer et suivre des devis."
+          action={{ label: "Ajouter un employé", startIcon: <AddIcon />, onClick: onAdd }}
+        />
       </Paper>
     );
   }
@@ -54,10 +64,19 @@ export default function EmployeeTable({ employees, onEdit, onDelete }) {
                       <EditIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
-                  <Tooltip title="Supprimer">
-                    <IconButton size="small" color="error" onClick={() => onDelete(employee.id)}>
-                      <DeleteIcon fontSize="small" />
-                    </IconButton>
+                  <Tooltip title={employee.id === currentUserId ? SELF_DELETE : "Supprimer"}>
+                    {/* span: a disabled button does not fire the events the tooltip needs */}
+                    <span>
+                      <IconButton
+                        size="small"
+                        color="error"
+                        disabled={employee.id === currentUserId}
+                        aria-label={employee.id === currentUserId ? SELF_DELETE : "Supprimer"}
+                        onClick={() => onDelete(employee.id)}
+                      >
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
+                    </span>
                   </Tooltip>
                 </TableCell>
               </TableRow>

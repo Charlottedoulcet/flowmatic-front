@@ -8,6 +8,7 @@ import Typography from "@mui/material/Typography";
 import CheckIcon from "@mui/icons-material/Check";
 import SearchIcon from "@mui/icons-material/Search";
 import { unsplashService } from "../../services/unsplashService";
+import { getErrorMessage } from "../../utils/getErrorMessage";
 
 export default function CoverImage({ setValue, destination, currentImageUrl }) {
   const [query, setQuery] = useState(destination ?? "");
@@ -18,9 +19,7 @@ export default function CoverImage({ setValue, destination, currentImageUrl }) {
   const [showSearch, setShowSearch] = useState(!currentImageUrl);
 
   useEffect(() => {
-    if (destination && destination !== query) {
-      setQuery(destination);
-    }
+    if (destination) setQuery(destination);
   }, [destination]);
 
   async function handleSearch() {
@@ -31,8 +30,8 @@ export default function CoverImage({ setValue, destination, currentImageUrl }) {
       const results = await unsplashService.search(query);
       setPhotos(results);
       setSelectedId(null);
-    } catch {
-      setError("Impossible de charger les photos. Vérifiez votre clé Pexels");
+    } catch (err) {
+      setError(getErrorMessage(err));
     } finally {
       setSearching(false);
     }
@@ -40,7 +39,7 @@ export default function CoverImage({ setValue, destination, currentImageUrl }) {
 
   function handleSelect(photo) {
     setSelectedId(photo.id);
-    setValue("coverImageUrl", photo.url);
+    setValue("coverImageUrl", photo.url, { shouldDirty: true });
   }
 
   function handleCancelChange() {
@@ -112,7 +111,11 @@ export default function CoverImage({ setValue, destination, currentImageUrl }) {
             }}
           >
             <Box sx={{ display: "flex", gap: 1 }}>
-              <TextField label="Destination ou mot-clé" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleSearch()} size="small" fullWidth placeholder="ex: Guatemala jungle" />
+              <TextField label="Destination ou mot-clé" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => {
+                if (e.key !== "Enter") return;
+                e.preventDefault(); // otherwise the browser submits the whole quote form
+                handleSearch();
+              }} size="small" fullWidth placeholder="ex: Guatemala jungle" />
               <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 0.5 }}>
                 <Button variant="contained" onClick={handleSearch} disabled={searching || !query.trim()} startIcon={searching ? <CircularProgress size={16} color="inherit" /> : <SearchIcon />} sx={{ whiteSpace: "nowrap" }}>
                   Chercher image
@@ -179,7 +182,7 @@ export default function CoverImage({ setValue, destination, currentImageUrl }) {
                     component="a"
                     href={photo.photographerUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
                     sx={(theme) => ({
                       position: "absolute",

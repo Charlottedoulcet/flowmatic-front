@@ -11,6 +11,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Paper from "@mui/material/Paper";
 import { useAuth } from "../context/useAuth";
 import { authService } from "../services/authService";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -35,8 +36,8 @@ export default function LoginPage() {
       login(authResponse);
       const hasEmployee = authResponse.roles?.includes("ROLE_EMPLOYEE");
       navigate(hasEmployee ? "/dashboard" : "/employees");
-    } catch {
-      setError("Email ou mot de passe incorrect.");
+    } catch (err) {
+      setError(err.response?.status === 401 ? "Email ou mot de passe incorrect." : getErrorMessage(err));
     } finally {
       setLoading(false);
     }
@@ -98,16 +99,16 @@ export default function LoginPage() {
           </Alert>
         )}
 
-        <Box component="form" onSubmit={handleSubmit(onSubmit)}>
-          <Typography variant="body2" sx={{ fontWeight: 500, color: "text.primary", mb: 0.5, textAlign: "left" }}>
+        <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)}>
+          <Typography variant="body2" component="label" htmlFor="login-email" sx={{ fontWeight: 500, color: "text.primary", display: "block", mb: 0.5, textAlign: "left" }}>
             Adresse email
           </Typography>
-          <TextField fullWidth type="email" placeholder="ex: charlotte@agencesoleil.com" autoComplete="email" {...register("email", { required: "L'adresse email est requise" })} error={!!errors.email} helperText={errors.email?.message} sx={{ mb: 2 }} />
+          <TextField id="login-email" fullWidth type="email" placeholder="ex: charlotte@agencesoleil.com" autoComplete="email" {...register("email", { required: "L'adresse email est requise", pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Adresse email invalide" } })} error={!!errors.email} helperText={errors.email?.message} sx={{ mb: 2 }} />
 
-          <Typography variant="body2" sx={{ fontWeight: 500, color: "text.primary", mb: 0.5, textAlign: "left" }}>
+          <Typography variant="body2" component="label" htmlFor="login-password" sx={{ fontWeight: 500, color: "text.primary", display: "block", mb: 0.5, textAlign: "left" }}>
             Mot de passe
           </Typography>
-          <TextField fullWidth type="password" placeholder="••••••••" autoComplete="current-password" {...register("password", { required: "Le mot de passe est requis" })} error={!!errors.password} helperText={errors.password?.message} sx={{ mb: 3 }} />
+          <TextField id="login-password" fullWidth type="password" placeholder="••••••••" autoComplete="current-password" {...register("password", { required: "Le mot de passe est requis" })} error={!!errors.password} helperText={errors.password?.message} sx={{ mb: 3 }} />
 
           <Button ton type="submit" fullWidth variant="contained" size="large" disabled={loading} sx={{ mb: 2, py: 1.5, fontSize: "15px" }}>
             {loading ? <CircularProgress size={24} color="inherit" /> : "Se connecter"}

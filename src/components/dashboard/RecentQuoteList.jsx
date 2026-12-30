@@ -1,4 +1,3 @@
-import { useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
@@ -12,16 +11,22 @@ import TableRow from "@mui/material/TableRow";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import AddIcon from "@mui/icons-material/Add";
+import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+import SearchOffIcon from "@mui/icons-material/SearchOff";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import SwapHorizIcon from "@mui/icons-material/SwapHoriz";
 import VisibilityIcon from "@mui/icons-material/Visibility";
+import EmptyState from "../shared/EmptyState";
 import StatusChip from "../shared/StatusChip";
+import { canDeleteQuote, canEditQuote, deleteBlockedReason, editBlockedReason } from "../../utils/quoteRules";
+import { formatMoney } from "../../utils/formatData";
+import { STATUS_TRANSITIONS } from "../../utils/statusConfig";
 
-export default function RecentQuotesList({ quotes, userId, onStatusChange, onView, onEdit, onDelete, onAddNew }) {
-  const [filter, setFilter] = useState("mine");
+const isFinal = (status) => !STATUS_TRANSITIONS[status]?.length;
 
-  const displayedQuotes = filter === "mine" ? quotes.filter((q) => q.createdById === userId) : quotes;
+// quotes is already filtered and paged by the API; `filters` and `pagination` are rendered around the table.
+export default function RecentQuotesList({ quotes, scope, onScopeChange, noQuoteYet, filters, pagination, onStatusChange, onView, onEdit, onDelete, onAddNew, onResetFilters }) {
 
   return (
     <Paper sx={{ borderRadius: 2 }}>
@@ -30,33 +35,32 @@ export default function RecentQuotesList({ quotes, userId, onStatusChange, onVie
           Devis récents
         </Typography>
         <Box sx={{ display: "flex", gap: 1 }}>
-          <Button size="small" variant={filter === "mine" ? "contained" : "outlined"} onClick={() => setFilter("mine")}>
+          <Button size="small" variant={scope === "mine" ? "contained" : "outlined"} onClick={() => onScopeChange("mine")}>
             Mes devis
           </Button>
-          <Button size="small" variant={filter === "all" ? "contained" : "outlined"} onClick={() => setFilter("all")}>
+          <Button size="small" variant={scope === "all" ? "contained" : "outlined"} onClick={() => onScopeChange("all")}>
             Tous les devis
           </Button>
         </Box>
       </Box>
 
-      {quotes.length === 0 ? (
-        <Box sx={{ textAlign: "center", py: 10, border: "1px dashed", borderColor: "divider", borderRadius: 2, m: 2 }}>
-          <Typography variant="h2" color="text.secondary" gutterBottom>
-            Aucun devis pour l'instant
-          </Typography>
-          <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-            Créez votre premier devis pour commencer.
-          </Typography>
-          <Button variant="contained" startIcon={<AddIcon />} onClick={onAddNew}>
-            Créer un devis
-          </Button>
-        </Box>
-      ) : displayedQuotes.length === 0 ? (
-        <Box sx={{ textAlign: "center", py: 6, m: 2 }}>
-          <Typography variant="body1" color="text.secondary">
-            Aucun devis ne correspond à ce filtre.
-          </Typography>
-        </Box>
+      {filters}
+
+      {quotes.length === 0 && noQuoteYet ? (
+        <EmptyState
+          icon={DescriptionOutlinedIcon}
+          title="Aucun devis pour l'instant"
+          description="Importez le PDF d'un réceptif ou créez un devis pour composer votre première proposition."
+          action={{ label: "Créer votre premier devis", startIcon: <AddIcon />, onClick: onAddNew }}
+          sx={{ py: 10, border: "1px dashed", borderColor: "divider", borderRadius: 2, m: 2 }}
+        />
+      ) : quotes.length === 0 ? (
+        <EmptyState
+          icon={SearchOffIcon}
+          title="Aucun devis ne correspond à ce filtre."
+          description="Modifiez votre recherche ou le statut sélectionné."
+          action={onResetFilters && { label: "Réinitialiser les filtres", variant: "outlined", onClick: onResetFilters }}
+        />
       ) : (
         <TableContainer sx={{ borderRadius: 2 }}>
           <Table>
@@ -64,25 +68,25 @@ export default function RecentQuotesList({ quotes, userId, onStatusChange, onVie
               <TableRow>
                 <TableCell>Réf</TableCell>
                 <TableCell>Voyage</TableCell>
-                <TableCell>Client</TableCell>
-                <TableCell>Destination</TableCell>
+                <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Client</TableCell>
+                <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>Destination</TableCell>
                 <TableCell>Statut</TableCell>
-                <TableCell align="right">Prix / pers.</TableCell>
+                <TableCell align="right" sx={{ display: { xs: "none", sm: "table-cell" } }}>Prix / pers.</TableCell>
                 <TableCell align="right">Actions</TableCell>
               </TableRow>
             </TableHead>
 
             <TableBody>
-              {displayedQuotes.map((quote) => (
+              {quotes.map((quote) => (
                 <TableRow key={quote.id} hover>
                   <TableCell sx={{ fontWeight: 600, color: "primary.main" }}>{quote.referenceNumber}</TableCell>
                   <TableCell>{quote.title}</TableCell>
-                  <TableCell>{quote.clientName}</TableCell>
-                  <TableCell>{quote.destination}</TableCell>
+                  <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>{quote.clientName}</TableCell>
+                  <TableCell sx={{ display: { xs: "none", sm: "table-cell" } }}>{quote.destination}</TableCell>
                   <TableCell>
                     <StatusChip status={quote.status} />
                   </TableCell>
-                  <TableCell align="right">{quote.pricePerPerson != null ? `${Number(quote.pricePerPerson).toLocaleString("fr-FR")} €` : "—"}</TableCell>
+                  <TableCell align="right" sx={{ display: { xs: "none", sm: "table-cell" } }}>{quote.pricePerPerson != null ? formatMoney(quote.pricePerPerson, quote.currency) : "—"}</TableCell>
                   <TableCell align="right">
                     <Box sx={{ display: "flex", gap: 0.5, justifyContent: "flex-end" }}>
                       <Tooltip title="Voir l'aperçu">
@@ -90,20 +94,26 @@ export default function RecentQuotesList({ quotes, userId, onStatusChange, onVie
                           <VisibilityIcon fontSize="small" />
                         </IconButton>
                       </Tooltip>
-                      <Tooltip title="Modifier">
-                        <IconButton size="small" onClick={() => onEdit(quote.id)}>
-                          <EditIcon fontSize="small" />
-                        </IconButton>
+                      <Tooltip title={editBlockedReason(quote.status) ?? "Modifier"}>
+                        <span tabIndex={canEditQuote(quote.status) ? undefined : 0}>
+                          <IconButton size="small" aria-label="Modifier" disabled={!canEditQuote(quote.status)} onClick={() => onEdit(quote.id)}>
+                            <EditIcon fontSize="small" />
+                          </IconButton>
+                        </span>
                       </Tooltip>
-                      <Tooltip title="Changer le statut">
-                        <IconButton size="small" onClick={() => onStatusChange(quote)}>
-                          <SwapHorizIcon fontSize="small" />
-                        </IconButton>
+                      <Tooltip title={isFinal(quote.status) ? "Statut final" : "Changer le statut"}>
+                        <span tabIndex={isFinal(quote.status) ? 0 : undefined}>
+                          <IconButton size="small" aria-label="Changer le statut" disabled={isFinal(quote.status)} onClick={() => onStatusChange(quote)}>
+                            <SwapHorizIcon fontSize="small" />
+                          </IconButton>
+                        </span>
                       </Tooltip>
-                      <Tooltip title="Supprimer">
-                        <IconButton size="small" sx={{ color: "error.main" }} onClick={() => onDelete(quote.id)}>
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
+                      <Tooltip title={deleteBlockedReason(quote) ?? "Supprimer"}>
+                        <span tabIndex={canDeleteQuote(quote) ? undefined : 0}>
+                          <IconButton size="small" aria-label="Supprimer" sx={{ color: "error.main" }} disabled={!canDeleteQuote(quote)} onClick={() => onDelete(quote.id)}>
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        </span>
                       </Tooltip>
                     </Box>
                   </TableCell>
@@ -113,6 +123,8 @@ export default function RecentQuotesList({ quotes, userId, onStatusChange, onVie
           </Table>
         </TableContainer>
       )}
+
+      {pagination}
     </Paper>
   );
 }

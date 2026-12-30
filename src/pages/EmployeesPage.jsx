@@ -5,12 +5,15 @@ import CircularProgress from "@mui/material/CircularProgress";
 import Alert from "@mui/material/Alert";
 import Typography from "@mui/material/Typography";
 import AddIcon from "@mui/icons-material/Add";
+import { useAuth } from "../context/useAuth";
 import { userService } from "../services/userService";
 import EmployeeTable from "../components/employees/EmployeeTable";
 import EmployeeFormDialog from "../components/employees/EmployeeFormDialog";
 import DeleteEmployeeDialog from "../components/employees/DeleteEmployeeDialog";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 export default function EmployeesPage() {
+  const { user } = useAuth();
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -21,7 +24,7 @@ export default function EmployeesPage() {
     userService
       .getAll()
       .then(setEmployees)
-      .catch(() => setError("Impossible de charger les employés."))
+      .catch((err) => setError(getErrorMessage(err)))
       .finally(() => setLoading(false));
   }, []);
 
@@ -38,7 +41,7 @@ export default function EmployeesPage() {
   if (loading)
     return (
       <Box sx={{ display: "flex", justifyContent: "center", mt: 8 }}>
-        <CircularProgress />
+        <CircularProgress aria-label="Chargement" />
       </Box>
     );
   if (error)
@@ -57,7 +60,7 @@ export default function EmployeesPage() {
         </Button>
       </Box>
 
-      <EmployeeTable employees={employees} onEdit={setFormTarget} onDelete={setDeleteTarget} />
+      <EmployeeTable employees={employees} currentUserId={user?.id} onAdd={() => setFormTarget(null)} onEdit={setFormTarget} onDelete={setDeleteTarget} />
 
       <EmployeeFormDialog open={formTarget !== undefined} employee={formTarget ?? null} onSaved={handleSaved} onClose={() => setFormTarget(undefined)} />
 

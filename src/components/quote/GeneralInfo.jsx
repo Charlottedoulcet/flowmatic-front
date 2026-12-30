@@ -13,8 +13,9 @@ export default function GeneralInfo({ register, control, errors }) {
 
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2 }}>
         <Box>
-          <FormLabel>Titre du voyage *</FormLabel>
+          <FormLabel htmlFor="quote-title">Titre du voyage *</FormLabel>
           <TextField
+id="quote-title"
             placeholder="ex: Immersion au Guatemala en famille"
             size="small"
             {...register("title", { required: "Le titre est obligatoire" })}
@@ -24,8 +25,9 @@ export default function GeneralInfo({ register, control, errors }) {
           />
         </Box>
         <Box>
-          <FormLabel>Nom du client *</FormLabel>
+          <FormLabel htmlFor="quote-client-name">Nom du client *</FormLabel>
           <TextField
+id="quote-client-name"
             placeholder="ex: Anna Saulnier"
             size="small"
             {...register("clientName", { required: "Le nom du client est obligatoire" })}
@@ -35,8 +37,9 @@ export default function GeneralInfo({ register, control, errors }) {
           />
         </Box>
         <Box>
-          <FormLabel>Destination *</FormLabel>
+          <FormLabel htmlFor="quote-destination">Destination *</FormLabel>
           <TextField
+id="quote-destination"
             placeholder="ex: Guatemala & Belize"
             size="small"
             {...register("destination", { required: "La destination est obligatoire" })}
@@ -46,27 +49,29 @@ export default function GeneralInfo({ register, control, errors }) {
           />
         </Box>
         <Box>
-          <FormLabel>Nombre de participants *</FormLabel>
+          <FormLabel htmlFor="quote-participants">Nombre de participants *</FormLabel>
           <TextField
+id="quote-participants"
             type="number"
             placeholder="3"
             size="small"
-            {...register("participantCount", { required: true, min: 1, valueAsNumber: true })}
+            {...register("participantCount", { required: "Minimum 1 participant", min: { value: 1, message: "Minimum 1 participant" }, validate: (v) => Number.isInteger(v) || "Le nombre de participants doit être un entier", valueAsNumber: true })}
             error={!!errors.participantCount}
-            helperText={errors.participantCount && "Minimum 1 participant"}
+            helperText={errors.participantCount?.message}
             fullWidth
             slotProps={{ htmlInput: { min: 1 } }}
           />
         </Box>
 
         <Box>
-          <FormLabel>Date de début *</FormLabel>
+          <FormLabel htmlFor="quote-start-date">Date de début *</FormLabel>
           <Controller
             name="startDate"
             control={control}
             rules={{ required: "La date de départ est obligatoire" }}
             render={({ field }) => (
               <TextField
+id="quote-start-date"
                 {...field}
                 type="date"
                 size="small"
@@ -79,13 +84,18 @@ export default function GeneralInfo({ register, control, errors }) {
           />
         </Box>
         <Box>
-          <FormLabel>Date de fin *</FormLabel>
+          <FormLabel htmlFor="quote-end-date">Date de fin *</FormLabel>
           <Controller
             name="endDate"
             control={control}
-            rules={{ required: "La date de retour est obligatoire" }}
+            rules={{
+              required: "La date de retour est obligatoire",
+              // ISO dates compare correctly as strings
+              validate: (v, { startDate }) => !startDate || v >= startDate || "La date de retour doit être postérieure ou égale à la date de départ",
+            }}
             render={({ field }) => (
               <TextField
+id="quote-end-date"
                 {...field}
                 type="date"
                 size="small"
@@ -99,14 +109,19 @@ export default function GeneralInfo({ register, control, errors }) {
         </Box>
 
         <Box>
-          <FormLabel>Prix par personne (€) *</FormLabel>
+          <FormLabel htmlFor="quote-price">Prix par personne *</FormLabel>
           <TextField
+id="quote-price"
             type="number"
             placeholder="3990"
             size="small"
-            {...register("pricePerPerson", { required: true, valueAsNumber: true })}
+            {...register("pricePerPerson", {
+              required: "Le prix est obligatoire",
+              valueAsNumber: true,
+              validate: (v) => v > 0 || "Le prix doit être supérieur à 0",
+            })}
             error={!!errors.pricePerPerson}
-            helperText={errors.pricePerPerson && "Le prix est obligatoire"}
+            helperText={errors.pricePerPerson?.message}
             fullWidth
             sx={{
               "& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button": { display: "none" },
@@ -115,27 +130,34 @@ export default function GeneralInfo({ register, control, errors }) {
           />
         </Box>
         <Box>
-          <FormLabel>Devise</FormLabel>
+          <FormLabel htmlFor="quote-currency">Devise</FormLabel>
           <TextField
+id="quote-currency"
             placeholder="EUR"
             size="small"
-            {...register("currency")}
+            {...register("currency", { validate: (v) => /^[A-Z]{3}$/.test(v) || "La devise doit contenir 3 lettres majuscules (ex : EUR)" })}
+            error={!!errors.currency}
+            helperText={errors.currency?.message}
             fullWidth
           />
         </Box>
         <Box sx={{ gridColumn: "1 / -1" }}>
-          <FormLabel>Email du client</FormLabel>
+          <FormLabel htmlFor="quote-client-email">Email du client</FormLabel>
           <TextField
+id="quote-client-email"
             type="email"
             placeholder="ex: anna@email.com"
             size="small"
-            {...register("clientEmail")}
+            {...register("clientEmail", { pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: "Adresse email invalide" } })}
+            error={!!errors.clientEmail}
+            helperText={errors.clientEmail?.message}
             fullWidth
           />
         </Box>
         <Box sx={{ gridColumn: "1 / -1" }}>
-          <FormLabel>Souhaits de voyage</FormLabel>
+          <FormLabel htmlFor="quote-wishes">Souhaits de voyage</FormLabel>
           <TextField
+id="quote-wishes"
             placeholder="Le Guatemala authentique, entre culture maya et nature luxuriante..."
             size="small"
             {...register("travelWishes")}

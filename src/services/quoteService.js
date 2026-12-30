@@ -2,14 +2,27 @@ import { api } from "./api"
 
 export const quoteService = {
 
-  getAll: async () => {
-    const response = await api.get("/quotes");
+  // Paged search: { content, page, size, totalElements, totalPages }
+  search: async ({ scope, q, status, page = 0, size = 10 }) => {
+    const response = await api.get("/quotes", { params: { scope, q: q || undefined, status: status || undefined, page, size } });
+    return response.data;
+  },
+
+  // { total, countByStatus, revenueByCurrency }
+  getStats: async (scope = "all") => {
+    const response = await api.get("/quotes/stats", { params: { scope } });
     return response.data;
   },
 
   updateStatus: async (id, status) => {
     const response = await api.patch(`/quotes/${id}/status`, { status });
     return response.data
+  },
+
+  // [{ fromStatus (null at creation), toStatus, changedAt, changedBy: { id, firstName, lastName } | null }], oldest first
+  getHistory: async (id) => {
+    const response = await api.get(`/quotes/${id}/history`);
+    return response.data;
   },
 
   create: async (quoteData) => {

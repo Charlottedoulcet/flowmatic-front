@@ -12,8 +12,9 @@ import Typography from "@mui/material/Typography";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { maxText, requiredText } from "../../utils/formRules";
 
-export default function AccommodationList({ fields, register, append, remove }) {
+export default function AccommodationList({ fields, register, errors, append, remove }) {
   return (
     <Accordion defaultExpanded={fields.length > 0}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -24,8 +25,8 @@ export default function AccommodationList({ fields, register, append, remove }) 
         <Table size="small">
           <TableHead>
             <TableRow>
-              <TableCell>Nom</TableCell>
-              <TableCell>Lieu</TableCell>
+              <TableCell>Nom *</TableCell>
+              <TableCell>Lieu *</TableCell>
               <TableCell sx={{ width: 100 }}>Catégorie</TableCell>
               <TableCell>Description</TableCell>
               <TableCell sx={{ width: 48, textAlign: "right" }}>
@@ -54,45 +55,53 @@ export default function AccommodationList({ fields, register, append, remove }) 
                 <TableRow key={field.id}>
                   <TableCell>
                     <TextField
-                      {...register(`accommodations.${index}.name`)}
+                      {...register(`accommodations.${index}.name`, requiredText("Le nom de l'hébergement est obligatoire", 255))}
+                      error={!!errors.accommodations?.[index]?.name}
+                      helperText={errors.accommodations?.[index]?.name?.message}
                       variant="standard"
                       placeholder="Nom"
                       size="small"
                       fullWidth
-                      slotProps={{ input: { disableUnderline: true } }}
+                      slotProps={{ htmlInput: { "aria-label": `Nom de l'hébergement ${index + 1}` }, input: { disableUnderline: true } }}
                     />
                   </TableCell>
                   <TableCell>
                     <TextField
-                      {...register(`accommodations.${index}.location`)}
+                      {...register(`accommodations.${index}.location`, requiredText("Le lieu est obligatoire", 255))}
+                      error={!!errors.accommodations?.[index]?.location}
+                      helperText={errors.accommodations?.[index]?.location?.message}
                       variant="standard"
                       placeholder="Lieu"
                       size="small"
                       fullWidth
-                      slotProps={{ input: { disableUnderline: true } }}
+                      slotProps={{ htmlInput: { "aria-label": `Lieu de l'hébergement ${index + 1}` }, input: { disableUnderline: true } }}
                     />
                   </TableCell>
                   <TableCell>
                     <TextField
-                      {...register(`accommodations.${index}.rating`)}
+                      {...register(`accommodations.${index}.rating`, maxText(50))}
+                      error={!!errors.accommodations?.[index]?.rating}
+                      helperText={errors.accommodations?.[index]?.rating?.message}
                       variant="standard"
                       placeholder="ex: 4*"
                       size="small"
-                      slotProps={{ input: { disableUnderline: true } }}
+                      slotProps={{ htmlInput: { "aria-label": `Catégorie de l'hébergement ${index + 1}` }, input: { disableUnderline: true } }}
                     />
                   </TableCell>
                   <TableCell>
                     <TextField
-                      {...register(`accommodations.${index}.description`)}
+                      {...register(`accommodations.${index}.description`, maxText(5000))}
+                      error={!!errors.accommodations?.[index]?.description}
+                      helperText={errors.accommodations?.[index]?.description?.message}
                       variant="standard"
                       placeholder="Description"
                       size="small"
                       fullWidth
-                      slotProps={{ input: { disableUnderline: true } }}
+                      slotProps={{ htmlInput: { "aria-label": `Description de l'hébergement ${index + 1}` }, input: { disableUnderline: true } }}
                     />
                   </TableCell>
                   <TableCell sx={{ textAlign: "right" }}>
-                    <IconButton size="small" color="error" onClick={() => remove(index)}>
+                    <IconButton size="small" color="error" aria-label={`Supprimer l'hébergement ${index + 1}`} onClick={() => remove(index)}>
                       <CloseIcon fontSize="small" />
                     </IconButton>
                   </TableCell>

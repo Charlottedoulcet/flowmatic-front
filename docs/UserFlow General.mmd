@@ -34,6 +34,8 @@ flowchart TD
 
         PDF["🖨️ Télécharger PDF<br/>Browser print dialog · Save as PDF"]
 
+        SHARE["🔗 Lien public /p/token<br/>Client view, no account · revocable"]
+
         CONFIRM["⚠️ Supprimer le devis<br/>Confirmation dialog"]
 
         STATUS_DLG["🔄 Changer le statut<br/>PENDING · SENT · SIGNED · PAID · CANCELLED"]
@@ -52,6 +54,7 @@ flowchart TD
         EDIT_FORM -- "Delete quote" --> CONFIRM
         EDIT_FORM -- "Cancel" --> DASH
         PREVIEW -- "Download PDF" --> PDF
+        PREVIEW -- "Share (sent, signed or paid)" --> SHARE
         PREVIEW -- "Edit" --> EDIT_FORM
         PREVIEW -- "Back to dashboard" --> DASH
         CONFIRM -- "Confirm" --> DASH
@@ -97,6 +100,7 @@ flowchart TD
     style FORM fill:#8B5CF6,color:#fff,stroke:#7C3AED,stroke-width:2px
     style EDIT_FORM fill:#8B5CF6,color:#fff,stroke:#7C3AED,stroke-width:2px
     style PREVIEW fill:#10B981,color:#fff,stroke:#059669,stroke-width:2px
+    style SHARE fill:#F59E0B,color:#fff,stroke:#D97706,stroke-width:2px
     style PDF fill:#F59E0B,color:#fff,stroke:#D97706,stroke-width:2px
     style CONFIRM fill:#EF4444,color:#fff,stroke:#DC2626,stroke-width:2px
     style STATUS_DLG fill:#6366F1,color:#fff,stroke:#4F46E5,stroke-width:2px

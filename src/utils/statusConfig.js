@@ -7,3 +7,11 @@ export const STATUS_CONFIG = {
 };
 
 export const ALL_STATUSES = Object.entries(STATUS_CONFIG).map(([value, { label }]) => ({ value, label }));
+
+export const STATUS_TRANSITIONS = {
+  PENDING: ["SENT", "CANCELLED"],
+  SENT: ["SIGNED", "CANCELLED"],
+  SIGNED: ["PAID", "CANCELLED"],
+  PAID: [],
+  CANCELLED: [],
+};

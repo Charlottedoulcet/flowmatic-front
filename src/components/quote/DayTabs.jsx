@@ -58,17 +58,16 @@ export default function DayTabs({ form, fieldArray, activeDay, setActiveDay }) {
 
           {fields.map((field, index) => (
             <Box key={field.id} role="tabpanel" hidden={activeDay !== index}>
-              {activeDay === index && (
-                <DaySection
-                  index={index}
-                  register={register}
-                  errors={errors}
-                  onRemove={() => {
-                    remove(index);
-                    setActiveDay(Math.max(0, activeDay - 1));
-                  }}
-                />
-              )}
+              {/* Every day stays mounted so that its validation rules also apply to unopened tabs. */}
+              <DaySection
+                index={index}
+                register={register}
+                errors={errors}
+                onRemove={() => {
+                  remove(index);
+                  setActiveDay(Math.max(0, activeDay - 1));
+                }}
+              />
             </Box>
           ))}
         </>

@@ -12,8 +12,26 @@ import Typography from "@mui/material/Typography";
 import AddIcon from "@mui/icons-material/Add";
 import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { requiredText } from "../../utils/formRules";
 
-export default function PaymentConditionList({ fields, register, append, remove }) {
+const PERCENT_MSG = "Le pourcentage doit être compris entre 0 et 100";
+
+// The backend adds BigDecimals exactly, so add scaled integers rather than floats.
+// ponytail: exact up to 10 decimals, far beyond what anyone types
+const SCALE = 1e10;
+
+const percentageRules = {
+  valueAsNumber: true,
+  validate: {
+    required: (v) => !Number.isNaN(v ?? NaN) || "Le pourcentage est obligatoire",
+    range: (v) => (v >= 0.01 && v <= 100) || PERCENT_MSG,
+    total: (_, { paymentConditions }) =>
+      paymentConditions.reduce((sum, p) => sum + Math.round((p.percentage || 0) * SCALE), 0) <= 100 * SCALE ||
+      "La somme des pourcentages ne peut pas dépasser 100",
+  },
+};
+
+export default function PaymentConditionList({ fields, register, errors, append, remove }) {
   return (
     <Accordion defaultExpanded={fields.length > 0}>
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
@@ -24,7 +42,7 @@ export default function PaymentConditionList({ fields, register, append, remove 
         <Table size="small">
           <TableHead>
             <TableRow>
-              <TableCell>Description</TableCell>
+              <TableCell>Description *</TableCell>
               <TableCell sx={{ width: 80 }}>%</TableCell>
               <TableCell>Échéance</TableCell>
               <TableCell sx={{ width: 48, textAlign: "right" }}>
@@ -51,36 +69,42 @@ export default function PaymentConditionList({ fields, register, append, remove 
                 <TableRow key={field.id}>
                   <TableCell>
                     <TextField
-                      {...register(`paymentConditions.${index}.description`)}
+                      {...register(`paymentConditions.${index}.description`, requiredText("La description est obligatoire", 500))}
+                      error={!!errors.paymentConditions?.[index]?.description}
+                      helperText={errors.paymentConditions?.[index]?.description?.message}
                       variant="standard"
                       placeholder="Description"
                       size="small"
                       fullWidth
-                      slotProps={{ input: { disableUnderline: true } }}
+                      slotProps={{ htmlInput: { "aria-label": `Description du paiement ${index + 1}` }, input: { disableUnderline: true } }}
                     />
                   </TableCell>
                   <TableCell>
                     <TextField
                       type="number"
-                      {...register(`paymentConditions.${index}.percentage`, { valueAsNumber: true, min: 0, max: 100 })}
+                      {...register(`paymentConditions.${index}.percentage`, percentageRules)}
                       variant="standard"
                       placeholder="20"
                       size="small"
-                      slotProps={{ input: { disableUnderline: true }, htmlInput: { min: 0, max: 100 } }}
+                      error={!!errors.paymentConditions?.[index]?.percentage}
+                      helperText={errors.paymentConditions?.[index]?.percentage?.message}
+                      slotProps={{ input: { disableUnderline: true }, htmlInput: { "aria-label": `Pourcentage du paiement ${index + 1}`, min: 0, max: 100 } }}
                     />
                   </TableCell>
                   <TableCell>
                     <TextField
-                      {...register(`paymentConditions.${index}.dueDateDescription`)}
+                      {...register(`paymentConditions.${index}.dueDateDescription`, requiredText("La date d'échéance est obligatoire", 255))}
+                      error={!!errors.paymentConditions?.[index]?.dueDateDescription}
+                      helperText={errors.paymentConditions?.[index]?.dueDateDescription?.message}
                       variant="standard"
-                      placeholder="ex: À la réservation"
+                      placeholder="ex: À la réservation *"
                       size="small"
                       fullWidth
-                      slotProps={{ input: { disableUnderline: true } }}
+                      slotProps={{ htmlInput: { "aria-label": `Échéance du paiement ${index + 1}` }, input: { disableUnderline: true } }}
                     />
                   </TableCell>
                   <TableCell sx={{ textAlign: "right" }}>
-                    <IconButton size="small" color="error" onClick={() => remove(index)}>
+                    <IconButton size="small" color="error" aria-label={`Supprimer la condition de paiement ${index + 1}`} onClick={() => remove(index)}>
                       <CloseIcon fontSize="small" />
                     </IconButton>
                   </TableCell>

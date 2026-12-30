@@ -7,6 +7,7 @@ import AgencyLogo from "../components/settings/AgencyLogo";
 import BrandColors from "../components/settings/BrandColors";
 import TermsConditions from "../components/settings/TermsConditions";
 import { agencyService } from "../services/agencyService";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
 export default function SettingsPage() {
   const [agency, setAgency] = useState(null);
@@ -17,7 +18,7 @@ export default function SettingsPage() {
     agencyService
       .getAgency()
       .then(setAgency)
-      .catch(() => setError("Impossible de charger la configuration de l'agence."))
+      .catch((err) => setError(getErrorMessage(err)))
       .finally(() => setLoading(false));
   }, []);
 

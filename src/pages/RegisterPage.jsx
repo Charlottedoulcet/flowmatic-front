@@ -12,6 +12,8 @@ import Paper from "@mui/material/Paper";
 import Grid from "@mui/material/Grid";
 import { useAuth } from "../context/useAuth";
 import { authService } from "../services/authService";
+import { applyServerErrors } from "../utils/applyServerErrors";
+import { PASSWORD_RULES } from "../utils/formRules";
 
 export default function RegisterPage() {
   const { login } = useAuth();
@@ -22,6 +24,7 @@ export default function RegisterPage() {
   const {
     register,
     handleSubmit,
+    setError: setFieldError,
     formState: { errors },
   } = useForm();
 
@@ -35,10 +38,9 @@ export default function RegisterPage() {
     } catch (err) {
       if (err.response?.status === 409) {
         setError("Cette adresse email est déjà utilisée.");
-      } else if (err.response?.status === 400) {
-        setError("Données invalides. Vérifiez le formulaire.");
       } else {
-        setError("Une erreur est survenue. Réessayez.");
+        const msg = applyServerErrors(err, setFieldError, ["agencyName", "firstName", "lastName", "email", "password"]);
+        if (msg) setError(msg);
       }
     } finally {
       setLoading(false);
@@ -88,31 +90,32 @@ export default function RegisterPage() {
           </Alert>
         )}
 
-        <Box component="form" onSubmit={handleSubmit(onSubmit)}>
-          <Typography variant="body2" sx={{ fontWeight: 500, color: "text.primary", mb: 0.5, textAlign: "left" }}>
+        <Box component="form" noValidate onSubmit={handleSubmit(onSubmit)}>
+          <Typography variant="body2" component="label" htmlFor="register-agency" sx={{ fontWeight: 500, color: "text.primary", display: "block", mb: 0.5, textAlign: "left" }}>
             Nom de l'agence
           </Typography>
-          <TextField fullWidth placeholder="ex: Agence Soleil Voyages" {...register("agencyName", { required: "Le nom de l'agence est requis" })} error={!!errors.agencyName} helperText={errors.agencyName?.message} sx={{ mb: 2 }} />
+          <TextField id="register-agency" fullWidth placeholder="ex: Agence Soleil Voyages" {...register("agencyName", { required: "Le nom de l'agence est requis" })} error={!!errors.agencyName} helperText={errors.agencyName?.message} sx={{ mb: 2 }} />
 
           <Grid container spacing={2} sx={{ mb: 2 }}>
             <Grid size={6}>
-              <Typography variant="body2" sx={{ fontWeight: 500, color: "text.primary", mb: 0.5, textAlign: "left" }}>
+              <Typography variant="body2" component="label" htmlFor="register-first-name" sx={{ fontWeight: 500, color: "text.primary", display: "block", mb: 0.5, textAlign: "left" }}>
                 Prénom
               </Typography>
-              <TextField fullWidth placeholder="Charlotte" {...register("firstName", { required: "Le prénom est requis" })} error={!!errors.firstName} helperText={errors.firstName?.message} />
+              <TextField id="register-first-name" fullWidth placeholder="Charlotte" {...register("firstName", { required: "Le prénom est requis" })} error={!!errors.firstName} helperText={errors.firstName?.message} />
             </Grid>
             <Grid size={6}>
-              <Typography variant="body2" sx={{ fontWeight: 500, color: "text.primary", mb: 0.5, textAlign: "left" }}>
+              <Typography variant="body2" component="label" htmlFor="register-last-name" sx={{ fontWeight: 500, color: "text.primary", display: "block", mb: 0.5, textAlign: "left" }}>
                 Nom
               </Typography>
-              <TextField fullWidth placeholder="Doulcet" {...register("lastName", { required: "Le nom est requis" })} error={!!errors.lastName} helperText={errors.lastName?.message} />
+              <TextField id="register-last-name" fullWidth placeholder="Doulcet" {...register("lastName", { required: "Le nom est requis" })} error={!!errors.lastName} helperText={errors.lastName?.message} />
             </Grid>
           </Grid>
 
-          <Typography variant="body2" sx={{ fontWeight: 500, color: "text.primary", mb: 0.5, textAlign: "left" }}>
+          <Typography variant="body2" component="label" htmlFor="register-email" sx={{ fontWeight: 500, color: "text.primary", display: "block", mb: 0.5, textAlign: "left" }}>
             Adresse email
           </Typography>
           <TextField
+id="register-email"
             fullWidth
             type="email"
             placeholder="charlotte@agencesoleil.com"
@@ -126,20 +129,21 @@ export default function RegisterPage() {
             sx={{ mb: 2 }}
           />
 
-          <Typography variant="body2" sx={{ fontWeight: 500, color: "text.primary", mb: 0.5, textAlign: "left" }}>
+          <Typography variant="body2" component="label" htmlFor="register-password" sx={{ fontWeight: 500, color: "text.primary", display: "block", mb: 0.5, textAlign: "left" }}>
             Mot de passe
           </Typography>
           <TextField
+id="register-password"
             fullWidth
             type="password"
             placeholder="••••••••"
             autoComplete="new-password"
             {...register("password", {
               required: "Le mot de passe est requis",
-              minLength: { value: 6, message: "Minimum 6 caractères" },
+              ...PASSWORD_RULES,
             })}
             error={!!errors.password}
-            helperText={errors.password?.message ?? "Minimum 6 caractères"}
+            helperText={errors.password?.message ?? "Entre 8 et 72 caractères"}
             sx={{ mb: 3 }}
           />
 
