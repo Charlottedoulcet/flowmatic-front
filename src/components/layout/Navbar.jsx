@@ -78,7 +78,8 @@ export default function Navbar({ mobileOpen, onMobileClose }) {
         <Typography sx={{ fontSize: "16px", fontWeight: 700, color: "common.white", letterSpacing: "-0.3px" }}>Flowmatic</Typography>
       </Box>
 
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 0.25, px: 1.5 }}>
+      {/* The mobile drawer does not close by itself when a link navigates. */}
+      <Box onClick={(e) => e.target.closest("a") && onMobileClose()} sx={{ display: "flex", flexDirection: "column", gap: 0.25, px: 1.5 }}>
         {isEmployee && (
           <>
             <Typography sx={{ fontSize: "10px", fontWeight: 600, color: "sidebar.sectionLabel", textTransform: "uppercase", letterSpacing: "1px", px: 1.5, pt: 0, pb: 0.5 }}>Devis</Typography>

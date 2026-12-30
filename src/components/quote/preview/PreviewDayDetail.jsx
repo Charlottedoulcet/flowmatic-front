@@ -34,6 +34,9 @@ export default function PreviewDayDetail({ day }) {
 
       {day.description && <Typography sx={{ lineHeight: 1.85, mb: 2 }}>{day.description}</Typography>}
 
+      {day.roomType && <Typography variant="body2" sx={{ mb: 0.5 }}>Type de chambre : {day.roomType}</Typography>}
+      {day.includedInDay && <Typography variant="body2" sx={{ mb: 0.5, whiteSpace: "pre-line" }}>Inclus dans la journée : {day.includedInDay}</Typography>}
+
       {metaItems.length > 0 && (
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
           {metaItems.map((item, index) => (

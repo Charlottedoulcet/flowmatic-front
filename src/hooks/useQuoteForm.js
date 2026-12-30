@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useRef } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { quoteService } from "../services/quoteService";
 import { useSnackbar } from "./useSnackbar";
+import { useBeforeUnloadWarning } from "./useBeforeUnloadWarning";
 import { getErrorMessage } from "../utils/getErrorMessage";
 import { applyServerErrors } from "../utils/applyServerErrors";
 import { sortByNumber } from "../utils/quoteRules";
@@ -44,6 +45,7 @@ const toPayload = (data) => ({
 
 export function useQuoteForm() {
   const [extracting, setExtracting] = useState(false);
+  const extractingRef = useRef(false); // synchronous: a double click arrives before the re-render
   const [activeDay, setActiveDay] = useState(0);
   const [saving, setSaving] = useState(false);
   const { showSuccess, showError, SnackbarComponent } = useSnackbar();
@@ -51,13 +53,7 @@ export function useQuoteForm() {
   const { register, control, handleSubmit: rhfHandleSubmit, reset, watch, setValue, getValues, setError, clearErrors, formState: { errors, isDirty } } =
     useForm({ defaultValues: DEFAULT_VALUES });
 
-  // Refresh, tab close and the redirect on an expired session leave without the router: ask the browser to confirm.
-  useEffect(() => {
-    if (!isDirty) return undefined;
-    const confirmLeave = (event) => event.preventDefault();
-    window.addEventListener("beforeunload", confirmLeave);
-    return () => window.removeEventListener("beforeunload", confirmLeave);
-  }, [isDirty]);
+  useBeforeUnloadWarning(isDirty);
 
   // The day panels are hidden behind tabs: open the first one that has an error.
   function showDayWithError(dayIndexes) {
@@ -105,6 +101,9 @@ export function useQuoteForm() {
   }
 
   async function handlePdfExtract(file) {
+    // Each extraction is paid: never start a file-less one or a second one.
+    if (!file || extractingRef.current) return;
+    extractingRef.current = true;
     setExtracting(true);
     try {
       const extracted = await quoteService.extract(file);
@@ -129,6 +128,7 @@ export function useQuoteForm() {
     } catch (err) {
       showError(getErrorMessage(err));
     } finally {
+      extractingRef.current = false;
       setExtracting(false);
     }
   }

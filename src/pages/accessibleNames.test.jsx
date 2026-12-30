@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { RouterProvider, createMemoryRouter, MemoryRouter } from "react-router-dom";
+import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi } from "vitest";
 
 vi.mock("../services/quoteService", () => ({ quoteService: { getHistory: vi.fn(() => Promise.resolve([])) } }));
@@ -13,7 +13,7 @@ import StatusChangeDialog from "../components/dashboard/StatusChangeDialog";
 import TermsConditions from "../components/settings/TermsConditions";
 
 const auth = { user: { id: 1 }, login: vi.fn(), logout: vi.fn() };
-const wrap = (ui) => render(<AuthContext.Provider value={auth}><MemoryRouter>{ui}</MemoryRouter></AuthContext.Provider>);
+const wrap = (ui) => render(<AuthContext.Provider value={auth}><RouterProvider router={createMemoryRouter([{ path: "/", element: ui }])} /></AuthContext.Provider>);
 
 // A placeholder is not a name: drop them, then every visible control must still have one.
 function expectAllNamed() {

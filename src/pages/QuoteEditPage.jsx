@@ -15,6 +15,7 @@ import Typography from "@mui/material/Typography";
 
 import QuoteHistory from "../components/quote/QuoteHistory";
 import QuoteFormBody from "../components/quote/QuoteFormBody";
+import UnsavedChangesDialog from "../components/shared/UnsavedChangesDialog";
 import { useQuoteForm } from "../hooks/useQuoteForm";
 import { quoteService } from "../services/quoteService";
 import { canDeleteQuote, deleteBlockedReason, editBlockedReason, sortByNumber } from "../utils/quoteRules";
@@ -159,18 +160,7 @@ export default function QuoteEditPage() {
 
       {form.SnackbarComponent}
 
-      <Dialog open={blocker.state === "blocked"} maxWidth="xs" fullWidth>
-        <DialogTitle sx={{ color: "text.primary" }}>Quitter sans enregistrer ?</DialogTitle>
-        <DialogContent>
-          <Typography>Vos modifications seront perdues si vous quittez cette page.</Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => blocker.reset()}>Rester sur la page</Button>
-          <Button variant="contained" color="error" onClick={() => blocker.proceed()}>
-            Quitter sans enregistrer
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <UnsavedChangesDialog blocker={blocker} />
     </Box>
   );
 }

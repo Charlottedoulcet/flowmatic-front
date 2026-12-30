@@ -1,4 +1,4 @@
-import { render, screen, act, waitFor } from "@testing-library/react";
+import { render, screen, act, waitFor, fireEvent } from "@testing-library/react";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
@@ -84,5 +84,24 @@ describe("QuoteEditPage", () => {
     await act(() => router.navigate("/quotes/2/edit"));
     expect(await screen.findByDisplayValue("Second")).toBeInTheDocument();
     expect(screen.queryByText(/Impossible de charger le devis/)).not.toBeInTheDocument();
+  });
+
+  it("starts one extraction only when \"Remplacer\" is clicked twice, and keeps the form locked", async () => {
+    quoteService.getById.mockResolvedValue(quote());
+    quoteService.extract.mockImplementation((file) => (file ? new Promise(() => {}) : Promise.reject(new Error("no file"))));
+    setup();
+    await screen.findByRole("button", { name: "Enregistrer les modifications" });
+    fireEvent.change(document.querySelector('input[type="file"][accept=".pdf"]'), {
+      target: { files: [new File(["x"], "devis.pdf", { type: "application/pdf" })] },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Extraire les données/ }));
+    const replace = await screen.findByRole("button", { name: "Remplacer" });
+    await act(async () => {
+      fireEvent.click(replace);
+      fireEvent.click(replace);
+    });
+    expect(quoteService.extract).toHaveBeenCalledOnce();
+    expect(screen.getByText(/Extraction en cours/)).toBeInTheDocument();
+    expect(document.querySelector("fieldset")).toBeDisabled();
   });
 });
