@@ -8,6 +8,10 @@
   <img src="https://img.shields.io/badge/Axios-1.x-5A29E4?style=for-the-badge&logo=axios&logoColor=white" />
 </p>
 
+<p align="center">
+  🎬 <a href="https://youtu.be/2Y1YIsrA-W8"><strong>Watch the demo video</strong></a>
+</p>
+
 ---
 
 ## 📖 About the Project
