@@ -110,7 +110,7 @@ export default function LoginPage() {
           </Typography>
           <TextField id="login-password" fullWidth type="password" placeholder="••••••••" autoComplete="current-password" {...register("password", { required: "Le mot de passe est requis" })} error={!!errors.password} helperText={errors.password?.message} sx={{ mb: 3 }} />
 
-          <Button ton type="submit" fullWidth variant="contained" size="large" disabled={loading} sx={{ mb: 2, py: 1.5, fontSize: "15px" }}>
+          <Button type="submit" fullWidth variant="contained" size="large" disabled={loading} sx={{ mb: 2, py: 1.5, fontSize: "15px" }}>
             {loading ? <CircularProgress size={24} color="inherit" /> : "Se connecter"}
           </Button>
         </Box>

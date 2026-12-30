@@ -14,7 +14,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { requiredText } from "../../utils/formRules";
 
-const PERCENT_MSG = "Le pourcentage doit être compris entre 0 et 100";
+const PERCENT_MSG = "Le pourcentage doit être compris entre 0,01 et 100";
 
 // The backend adds BigDecimals exactly, so add scaled integers rather than floats.
 // ponytail: exact up to 10 decimals, far beyond what anyone types

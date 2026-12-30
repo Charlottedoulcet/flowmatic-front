@@ -32,3 +32,12 @@ describe("CoverImage Enter key", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 });
+
+describe("CoverImage no result", () => {
+  it("says so instead of staying silent", async () => {
+    unsplashService.search.mockResolvedValue([]);
+    render(<CoverImage setValue={vi.fn()} destination="Java - Bali, Indonésie" />);
+    await userEvent.click(screen.getByRole("button", { name: /chercher image/i }));
+    expect(await screen.findByText(/Aucune image trouvée/)).toBeInTheDocument();
+  });
+});

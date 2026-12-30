@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { quoteService } from "../services/quoteService";
 import { useSnackbar } from "./useSnackbar";
@@ -6,6 +6,7 @@ import { useBeforeUnloadWarning } from "./useBeforeUnloadWarning";
 import { getErrorMessage } from "../utils/getErrorMessage";
 import { applyServerErrors } from "../utils/applyServerErrors";
 import { sortByNumber } from "../utils/quoteRules";
+import { formatDate } from "../utils/formatData";
 
 // Form paths that display an inline error (server 400 field errors on these are shown under the field).
 const INLINE_ERROR_FIELDS = ["title", "clientName", "destination", "participantCount", "startDate", "endDate", "pricePerPerson", "currency", "clientEmail", "accommodations.*.location", "paymentConditions.*.description", "days.*.date", "days.*.title", "supplements.*.pricePerPerson", "supplements.*.totalPrice", "paymentConditions.*.percentage"];
@@ -33,6 +34,9 @@ const DEFAULT_VALUES = {
 const isIsoDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v);
 const DATE_LABELS = { startDate: "Date de début", endDate: "Date de fin" };
 
+// Date text of the day at `index` for a trip starting on `start` (yyyy-MM-dd).
+const dayDate = (start, index) => (start ? formatDate(new Date(Date.parse(start) + index * 86400000).toISOString()) : "");
+
 // Values the user cannot edit are derived from what is on screen.
 const toPayload = (data) => ({
   ...data,
@@ -50,7 +54,7 @@ export function useQuoteForm() {
   const [saving, setSaving] = useState(false);
   const { showSuccess, showError, SnackbarComponent } = useSnackbar();
 
-  const { register, control, handleSubmit: rhfHandleSubmit, reset, watch, setValue, getValues, setError, clearErrors, formState: { errors, isDirty } } =
+  const { register, control, handleSubmit: rhfHandleSubmit, reset, watch, setValue, getValues, setError, clearErrors, formState: { errors, isDirty, dirtyFields } } =
     useForm({ defaultValues: DEFAULT_VALUES });
 
   useBeforeUnloadWarning(isDirty);
@@ -77,6 +81,20 @@ export function useQuoteForm() {
   const { fields: paymentFields, append: appendPayment, remove: removePayment } = useFieldArray({ control, name: "paymentConditions" });
   const { fields: supplementFields, append: appendSupplement, remove: removeSupplement } = useFieldArray({ control, name: "supplements" });
   const { fields: accommodationFields, append: appendAccommodation, remove: removeAccommodation } = useFieldArray({ control, name: "accommodations" });
+
+  // Quotes rarely give a date per day: derive them from the start date. A date from the PDF or typed by hand is kept.
+  const startDate = watch("startDate");
+  const startChanged = Boolean(dirtyFields.startDate); // a saved quote being opened is left as it is
+  const previousStartRef = useRef("");
+  useEffect(() => {
+    if (!startChanged || !isIsoDate(startDate)) return;
+    getValues("days").forEach((day, i) => {
+      if (!day.date || day.date === dayDate(previousStartRef.current, i)) {
+        setValue(`days.${i}.date`, dayDate(startDate, i), { shouldDirty: true, shouldValidate: true });
+      }
+    });
+    previousStartRef.current = startDate;
+  }, [startDate, startChanged, dayFields.length, getValues, setValue]);
 
   // Server 400 field errors go inline; anything else is toasted (French text only).
   function handleServerError(err) {
