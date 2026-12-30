@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -235,5 +235,24 @@ describe("review: the form is locked while the PDF is being extracted", () => {
     await waitFor(() => expect(input).toBeEnabled());
     expect(input).toHaveValue(title);
     expect(screen.getByRole("button", { name: "Enregistrer le devis" })).toBeEnabled();
+  });
+});
+
+describe("day dates on a saved quote", () => {
+  const dayDate = (n) => screen.getAllByPlaceholderText("ex: samedi 11 avril")[n - 1];
+  const startDate = () => document.querySelectorAll("input[type=date]")[0];
+
+  it("fills the date of an added day without touching the start date", async () => {
+    await edit({ startDate: "2026-05-10", days: [day(1)] });
+    await userEvent.click(screen.getByRole("button", { name: "Ajouter un jour" }));
+    await waitFor(() => expect(dayDate(2)).toHaveValue("11 mai 2026"));
+  });
+
+  it("follows the start date back to its saved value", async () => {
+    await edit({ startDate: "2026-05-10", days: [day(1, { date: "" })] });
+    fireEvent.change(startDate(), { target: { value: "2026-06-01" } });
+    await waitFor(() => expect(dayDate(1)).toHaveValue("1 juin 2026"));
+    fireEvent.change(startDate(), { target: { value: "2026-05-10" } });
+    await waitFor(() => expect(dayDate(1)).toHaveValue("10 mai 2026"));
   });
 });

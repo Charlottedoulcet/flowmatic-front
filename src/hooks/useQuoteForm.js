@@ -84,17 +84,18 @@ export function useQuoteForm() {
 
   // Quotes rarely give a date per day: derive them from the start date. A date from the PDF or typed by hand is kept.
   const startDate = watch("startDate");
-  const startChanged = Boolean(dirtyFields.startDate); // a saved quote being opened is left as it is
-  const previousStartRef = useRef("");
+  // A saved quote being opened is left as it is; changing its start date or its days is what triggers the fill.
+  const tripEdited = Boolean(dirtyFields.startDate || dirtyFields.days);
+  const generatedRef = useRef(new Set()); // texts written here, so that only those are ever replaced
   useEffect(() => {
-    if (!startChanged || !isIsoDate(startDate)) return;
+    if (!isIsoDate(startDate) || (!tripEdited && generatedRef.current.size === 0)) return;
     getValues("days").forEach((day, i) => {
-      if (!day.date || day.date === dayDate(previousStartRef.current, i)) {
-        setValue(`days.${i}.date`, dayDate(startDate, i), { shouldDirty: true, shouldValidate: true });
-      }
+      const date = dayDate(startDate, i);
+      if (day.date === date || (day.date && !generatedRef.current.has(day.date))) return;
+      generatedRef.current.add(date);
+      setValue(`days.${i}.date`, date, { shouldDirty: true, shouldValidate: true });
     });
-    previousStartRef.current = startDate;
-  }, [startDate, startChanged, dayFields.length, getValues, setValue]);
+  }, [startDate, tripEdited, dayFields, getValues, setValue]);
 
   // Server 400 field errors go inline; anything else is toasted (French text only).
   function handleServerError(err) {

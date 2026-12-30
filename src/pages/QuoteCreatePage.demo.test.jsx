@@ -87,4 +87,13 @@ describe("QuoteCreatePage day dates", () => {
     await waitFor(() => expect(dayDate(1)).toHaveValue("9 mai 2026"));
     expect(dayDate(2)).toHaveValue("samedi");
   });
+
+  it("renumbers the generated dates when a day is removed", async () => {
+    const user = await extracted();
+    fireEvent.change(startDate(), { target: { value: "2026-05-09" } });
+    await waitFor(() => expect(dayDate(3)).toHaveValue("11 mai 2026"));
+    await user.click(screen.getByRole("button", { name: "Supprimer ce jour" }));
+    await waitFor(() => expect(dayDate(2)).toHaveValue("10 mai 2026"));
+    expect(dayDate(1)).toHaveValue("samedi");
+  });
 });
