@@ -110,7 +110,7 @@ export default function PdfUploadZone({ onExtract, loading }) {
           <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 2 }}>
             <CircularProgress size={20} />
             <Typography variant="body2" color="text.secondary">
-              Extraction en cours… cela peut prendre 30 secondes
+              Extraction en cours… cela peut prendre jusqu'à 2 minutes
             </Typography>
           </Box>
         ) : selectedFile ? (
