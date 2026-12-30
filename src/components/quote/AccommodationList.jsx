@@ -62,7 +62,7 @@ export default function AccommodationList({ fields, register, errors, append, re
                       placeholder="Nom"
                       size="small"
                       fullWidth
-                      slotProps={{ input: { disableUnderline: true } }}
+                      slotProps={{ htmlInput: { "aria-label": `Nom de l'hébergement ${index + 1}` }, input: { disableUnderline: true } }}
                     />
                   </TableCell>
                   <TableCell>
@@ -74,7 +74,7 @@ export default function AccommodationList({ fields, register, errors, append, re
                       placeholder="Lieu"
                       size="small"
                       fullWidth
-                      slotProps={{ input: { disableUnderline: true } }}
+                      slotProps={{ htmlInput: { "aria-label": `Lieu de l'hébergement ${index + 1}` }, input: { disableUnderline: true } }}
                     />
                   </TableCell>
                   <TableCell>
@@ -85,7 +85,7 @@ export default function AccommodationList({ fields, register, errors, append, re
                       variant="standard"
                       placeholder="ex: 4*"
                       size="small"
-                      slotProps={{ input: { disableUnderline: true } }}
+                      slotProps={{ htmlInput: { "aria-label": `Catégorie de l'hébergement ${index + 1}` }, input: { disableUnderline: true } }}
                     />
                   </TableCell>
                   <TableCell>
@@ -97,11 +97,11 @@ export default function AccommodationList({ fields, register, errors, append, re
                       placeholder="Description"
                       size="small"
                       fullWidth
-                      slotProps={{ input: { disableUnderline: true } }}
+                      slotProps={{ htmlInput: { "aria-label": `Description de l'hébergement ${index + 1}` }, input: { disableUnderline: true } }}
                     />
                   </TableCell>
                   <TableCell sx={{ textAlign: "right" }}>
-                    <IconButton size="small" color="error" onClick={() => remove(index)}>
+                    <IconButton size="small" color="error" aria-label={`Supprimer l'hébergement ${index + 1}`} onClick={() => remove(index)}>
                       <CloseIcon fontSize="small" />
                     </IconButton>
                   </TableCell>

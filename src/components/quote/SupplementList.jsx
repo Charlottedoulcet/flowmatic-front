@@ -61,7 +61,7 @@ export default function SupplementList({ fields, register, errors, append, remov
                       placeholder="Description"
                       size="small"
                       fullWidth
-                      slotProps={{ input: { disableUnderline: true } }}
+                      slotProps={{ htmlInput: { "aria-label": `Description du supplément ${index + 1}` }, input: { disableUnderline: true } }}
                     />
                   </TableCell>
                   <TableCell>
@@ -73,7 +73,7 @@ export default function SupplementList({ fields, register, errors, append, remov
                       variant="standard"
                       placeholder="0"
                       size="small"
-                      slotProps={{ input: { disableUnderline: true } }}
+                      slotProps={{ htmlInput: { "aria-label": `Prix par personne du supplément ${index + 1}` }, input: { disableUnderline: true } }}
                       sx={{
                         "& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button": { display: "none" },
                         "& input[type=number]": { MozAppearance: "textfield" },
@@ -89,7 +89,7 @@ export default function SupplementList({ fields, register, errors, append, remov
                       variant="standard"
                       placeholder="0"
                       size="small"
-                      slotProps={{ input: { disableUnderline: true } }}
+                      slotProps={{ htmlInput: { "aria-label": `Prix total du supplément ${index + 1}` }, input: { disableUnderline: true } }}
                       sx={{
                         "& input::-webkit-outer-spin-button, & input::-webkit-inner-spin-button": { display: "none" },
                         "& input[type=number]": { MozAppearance: "textfield" },
@@ -97,7 +97,7 @@ export default function SupplementList({ fields, register, errors, append, remov
                     />
                   </TableCell>
                   <TableCell sx={{ textAlign: "right" }}>
-                    <IconButton size="small" color="error" onClick={() => remove(index)}>
+                    <IconButton size="small" color="error" aria-label={`Supprimer le supplément ${index + 1}`} onClick={() => remove(index)}>
                       <CloseIcon fontSize="small" />
                     </IconButton>
                   </TableCell>
