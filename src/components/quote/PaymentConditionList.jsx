@@ -76,7 +76,7 @@ export default function PaymentConditionList({ fields, register, errors, append,
                       placeholder="Description"
                       size="small"
                       fullWidth
-                      slotProps={{ input: { disableUnderline: true } }}
+                      slotProps={{ htmlInput: { "aria-label": `Description du paiement ${index + 1}` }, input: { disableUnderline: true } }}
                     />
                   </TableCell>
                   <TableCell>
@@ -88,7 +88,7 @@ export default function PaymentConditionList({ fields, register, errors, append,
                       size="small"
                       error={!!errors.paymentConditions?.[index]?.percentage}
                       helperText={errors.paymentConditions?.[index]?.percentage?.message}
-                      slotProps={{ input: { disableUnderline: true }, htmlInput: { min: 0, max: 100 } }}
+                      slotProps={{ input: { disableUnderline: true }, htmlInput: { "aria-label": `Pourcentage du paiement ${index + 1}`, min: 0, max: 100 } }}
                     />
                   </TableCell>
                   <TableCell>
@@ -100,11 +100,11 @@ export default function PaymentConditionList({ fields, register, errors, append,
                       placeholder="ex: À la réservation *"
                       size="small"
                       fullWidth
-                      slotProps={{ input: { disableUnderline: true } }}
+                      slotProps={{ htmlInput: { "aria-label": `Échéance du paiement ${index + 1}` }, input: { disableUnderline: true } }}
                     />
                   </TableCell>
                   <TableCell sx={{ textAlign: "right" }}>
-                    <IconButton size="small" color="error" onClick={() => remove(index)}>
+                    <IconButton size="small" color="error" aria-label={`Supprimer la condition de paiement ${index + 1}`} onClick={() => remove(index)}>
                       <CloseIcon fontSize="small" />
                     </IconButton>
                   </TableCell>

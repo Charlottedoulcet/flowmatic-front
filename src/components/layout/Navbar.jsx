@@ -21,6 +21,10 @@ export default function Navbar({ mobileOpen, onMobileClose }) {
   const isEmployee = hasRole("EMPLOYEE");
 
   function handleLogout() {
+    // A form with unsaved work cancels `beforeunload` (useQuoteForm). Ask it before clearing the session:
+    // once logged out, the page is gone and nothing can block anymore.
+    const unsaved = !window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+    if (unsaved && !window.confirm("Des modifications ne sont pas enregistrées. Se déconnecter quand même ?")) return;
     logout();
     navigate("/login");
   }

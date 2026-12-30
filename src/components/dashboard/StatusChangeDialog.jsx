@@ -39,8 +39,8 @@ export default function StatusChangeDialog({ quote, onChanged, onClose }) {
       <DialogTitle sx={{ color: "text.primary" }}>Changer le statut</DialogTitle>
       <DialogContent>
         <FormControl fullWidth sx={{ mt: 1 }}>
-          <InputLabel>Nouveau statut</InputLabel>
-          <Select value={selected} label="Nouveau statut" onChange={(e) => setPicked({ id: quote.id, status: e.target.value })}>
+          <InputLabel id="new-status-label">Nouveau statut</InputLabel>
+          <Select labelId="new-status-label" value={selected} label="Nouveau statut" onChange={(e) => setPicked({ id: quote.id, status: e.target.value })}>
             {ALL_STATUSES.filter((s) => s.value === quote?.status || STATUS_TRANSITIONS[quote?.status]?.includes(s.value)).map((s) => (
               <MenuItem key={s.value} value={s.value}>{s.label}</MenuItem>
             ))}

@@ -34,7 +34,9 @@ export default function DashboardPage() {
   const [result, setResult] = useState(null);
   const [stats, setStats] = useState(null);
   const [reload, setReload] = useState(0);
-  const [error, setError] = useState(null);
+  // One error per request: each one clears its own as soon as it succeeds again.
+  const [listError, setListError] = useState(null);
+  const [statsError, setStatsError] = useState(null);
   const [statusTarget, setStatusTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
@@ -52,6 +54,7 @@ export default function DashboardPage() {
       .search(query)
       .then((res) => {
         if (ignore) return;
+        setListError(null);
         // e.g. the last quote of the last page was deleted
         if (res.content.length === 0 && query.page > 0) {
           setQuery((c) => ({ ...c, page: Math.max(0, res.totalPages - 1) }));
@@ -59,13 +62,26 @@ export default function DashboardPage() {
         }
         setResult(res);
       })
-      .catch((err) => !ignore && setError(getErrorMessage(err)));
+      .catch((err) => !ignore && setListError(getErrorMessage(err)));
     return () => { ignore = true; };
   }, [query, reload]);
 
   // Stat cards always describe the whole agency, whatever the list filters.
   useEffect(() => {
-    quoteService.getStats("all").then(setStats).catch((err) => setError(getErrorMessage(err)));
+    let ignore = false;
+    quoteService
+      .getStats("all")
+      .then((res) => {
+        if (ignore) return;
+        setStats(res);
+        setStatsError(null);
+      })
+      .catch((err) => {
+        if (!ignore) setStatsError(getErrorMessage(err));
+      });
+    return () => {
+      ignore = true;
+    };
   }, [reload]);
 
   const applyFilter = (patch) => setQuery((c) => ({ ...c, ...patch, page: 0 }));
@@ -75,8 +91,13 @@ export default function DashboardPage() {
   };
   const refresh = () => setReload((n) => n + 1);
 
-  if (error) return <Box sx={{ p: 3 }}><Alert severity="error">{error}</Alert></Box>;
-  if (!result || !stats) return <Box sx={{ display: "flex", justifyContent: "center", mt: 8 }}><CircularProgress aria-label="Chargement" /></Box>;
+  const error = listError ?? statsError;
+  const errorAlert = error && (
+    <Alert severity="error" sx={{ mb: 3 }} action={<Button color="inherit" size="small" onClick={refresh}>Réessayer</Button>}>
+      {error}
+    </Alert>
+  );
+  if (!result || !stats) return errorAlert ? <Box sx={{ p: 3 }}>{errorAlert}</Box> : <Box sx={{ display: "flex", justifyContent: "center", mt: 8 }}><CircularProgress aria-label="Chargement" /></Box>;
 
   const hasFilters = Boolean(query.q || query.status);
 
@@ -88,6 +109,8 @@ export default function DashboardPage() {
           Nouveau devis
         </Button>
       </Box>
+
+      {errorAlert}
 
       <Box sx={{ display: "flex", gap: 2, mb: 3, mt: 1, flexWrap: "wrap" }}>
         <StatCard title="Total devis" value={stats.total} />

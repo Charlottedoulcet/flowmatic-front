@@ -71,7 +71,7 @@ export default function InclusionList({ fields, register, errors, append, remove
                       placeholder="Description"
                       size="small"
                       fullWidth
-                      slotProps={{ input: { disableUnderline: true } }}
+                      slotProps={{ htmlInput: { "aria-label": `Description de l'inclusion ${index + 1}` }, input: { disableUnderline: true } }}
                     />
                   </TableCell>
                   <TableCell>
@@ -82,7 +82,7 @@ export default function InclusionList({ fields, register, errors, append, remove
                     />
                   </TableCell>
                   <TableCell sx={{ textAlign: "right" }}>
-                    <IconButton size="small" color="error" onClick={() => remove(index)}>
+                    <IconButton size="small" color="error" aria-label={`Supprimer l'inclusion ${index + 1}`} onClick={() => remove(index)}>
                       <CloseIcon fontSize="small" />
                     </IconButton>
                   </TableCell>

@@ -38,7 +38,7 @@ export default function TermsConditions({ agency, onUpdate }) {
         Affichées en bas de chaque devis dans l'aperçu client.
       </Typography>
 
-      <TextField multiline rows={10} fullWidth value={terms} onChange={(e) => setTerms(e.target.value)} placeholder="Saisissez vos conditions générales de vente…" sx={{ mb: 2 }} />
+      <TextField slotProps={{ htmlInput: { "aria-label": "Conditions générales de vente" } }} multiline rows={10} fullWidth value={terms} onChange={(e) => setTerms(e.target.value)} placeholder="Saisissez vos conditions générales de vente…" sx={{ mb: 2 }} />
 
       <Button variant="contained" onClick={handleSave} disabled={saving} startIcon={saving ? <CircularProgress size={16} color="inherit" /> : null}>
         {saving ? "Sauvegarde…" : "Sauvegarder les CGV"}

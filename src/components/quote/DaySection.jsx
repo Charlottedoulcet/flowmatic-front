@@ -30,8 +30,9 @@ export default function DaySection({ index, register, errors, onRemove }) {
 
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, gap: 2 }}>
         <Box>
-          <FormLabel>Titre *</FormLabel>
+          <FormLabel htmlFor={`day-${index}-title`}>Titre *</FormLabel>
           <TextField
+id={`day-${index}-title`}
             placeholder="ex: Bienvenue au Guatemala !"
             size="small"
             {...register(`days.${index}.title`, { required: "Le titre du jour est obligatoire" })}
@@ -41,8 +42,9 @@ export default function DaySection({ index, register, errors, onRemove }) {
           />
         </Box>
         <Box>
-          <FormLabel>Date *</FormLabel>
+          <FormLabel htmlFor={`day-${index}-date`}>Date *</FormLabel>
           <TextField
+id={`day-${index}-date`}
             placeholder="ex: samedi 11 avril"
             size="small"
             {...register(`days.${index}.date`, { required: "La date du jour est obligatoire" })}
@@ -52,8 +54,9 @@ export default function DaySection({ index, register, errors, onRemove }) {
           />
         </Box>
         <Box>
-          <FormLabel>Résumé (tableau itinéraire)</FormLabel>
+          <FormLabel htmlFor={`day-${index}-summary`}>Résumé (tableau itinéraire)</FormLabel>
           <TextField
+id={`day-${index}-summary`}
             placeholder="ex: Arrivée, transfert Antigua"
             size="small"
             {...register(`days.${index}.summary`)}
@@ -61,8 +64,9 @@ export default function DaySection({ index, register, errors, onRemove }) {
           />
         </Box>
         <Box>
-          <FormLabel>Nuit à</FormLabel>
+          <FormLabel htmlFor={`day-${index}-night`}>Nuit à</FormLabel>
           <TextField
+id={`day-${index}-night`}
             placeholder="ex: Antigua"
             size="small"
             {...register(`days.${index}.nightLocation`)}
@@ -70,8 +74,9 @@ export default function DaySection({ index, register, errors, onRemove }) {
           />
         </Box>
         <Box sx={{ gridColumn: "1 / -1" }}>
-          <FormLabel>Description narrative</FormLabel>
+          <FormLabel htmlFor={`day-${index}-description`}>Description narrative</FormLabel>
           <TextField
+id={`day-${index}-description`}
             placeholder="Accueil à l'aéroport, route vers Antigua..."
             size="small"
             {...register(`days.${index}.description`)}
@@ -81,8 +86,9 @@ export default function DaySection({ index, register, errors, onRemove }) {
           />
         </Box>
         <Box>
-          <FormLabel>Hébergement (nom)</FormLabel>
+          <FormLabel htmlFor={`day-${index}-accommodation`}>Hébergement (nom)</FormLabel>
           <TextField
+id={`day-${index}-accommodation`}
             placeholder="ex: Mesón de María 3*"
             size="small"
             {...register(`days.${index}.accommodationName`)}
@@ -90,8 +96,9 @@ export default function DaySection({ index, register, errors, onRemove }) {
           />
         </Box>
         <Box>
-          <FormLabel>Lieu hébergement</FormLabel>
+          <FormLabel htmlFor={`day-${index}-accommodation-location`}>Lieu hébergement</FormLabel>
           <TextField
+id={`day-${index}-accommodation-location`}
             placeholder="ex: Antigua"
             size="small"
             {...register(`days.${index}.accommodationLocation`)}
@@ -99,8 +106,9 @@ export default function DaySection({ index, register, errors, onRemove }) {
           />
         </Box>
         <Box>
-          <FormLabel>Type de chambre</FormLabel>
+          <FormLabel htmlFor={`day-${index}-room`}>Type de chambre</FormLabel>
           <TextField
+id={`day-${index}-room`}
             placeholder="ex: 1 double + 1 simple"
             size="small"
             {...register(`days.${index}.roomType`)}
@@ -108,8 +116,9 @@ export default function DaySection({ index, register, errors, onRemove }) {
           />
         </Box>
         <Box>
-          <FormLabel>Durée transport</FormLabel>
+          <FormLabel htmlFor={`day-${index}-transport`}>Durée transport</FormLabel>
           <TextField
+id={`day-${index}-transport`}
             placeholder="ex: 1h15"
             size="small"
             {...register(`days.${index}.transportDuration`)}
@@ -117,8 +126,9 @@ export default function DaySection({ index, register, errors, onRemove }) {
           />
         </Box>
         <Box>
-          <FormLabel>Repas</FormLabel>
+          <FormLabel htmlFor={`day-${index}-meals`}>Repas</FormLabel>
           <TextField
+id={`day-${index}-meals`}
             placeholder="ex: Dîner"
             size="small"
             {...register(`days.${index}.meals`)}
@@ -126,8 +136,9 @@ export default function DaySection({ index, register, errors, onRemove }) {
           />
         </Box>
         <Box sx={{ gridColumn: "1 / -1" }}>
-          <FormLabel>Inclus dans la journée</FormLabel>
+          <FormLabel htmlFor={`day-${index}-included`}>Inclus dans la journée</FormLabel>
           <TextField
+id={`day-${index}-included`}
             placeholder="ex: Transfert aéroport, accueil, carte SIM"
             size="small"
             {...register(`days.${index}.includedInDay`)}

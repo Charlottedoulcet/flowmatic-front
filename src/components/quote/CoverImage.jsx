@@ -39,7 +39,7 @@ export default function CoverImage({ setValue, destination, currentImageUrl }) {
 
   function handleSelect(photo) {
     setSelectedId(photo.id);
-    setValue("coverImageUrl", photo.url);
+    setValue("coverImageUrl", photo.url, { shouldDirty: true });
   }
 
   function handleCancelChange() {

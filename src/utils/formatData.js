@@ -1,6 +1,8 @@
 export function formatDate(dateString) {
   if (!dateString) return "";
+  // "2026-04-10" is parsed as UTC midnight: format in UTC, or it shows the day before west of Greenwich.
   return new Date(dateString).toLocaleDateString("fr-FR", {
+    timeZone: "UTC",
     day: "numeric",
     month: "long",
     year: "numeric",
