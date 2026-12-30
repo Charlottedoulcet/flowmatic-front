@@ -24,12 +24,16 @@ const tokenUserId = (token) => {
     return null;
   }
 };
+// True only when the stored token provably belongs to someone else than this tab's account.
+export const isOtherAccount = (token) => {
+  const userId = tokenUserId(token);
+  return tabUserId !== null && userId !== null && userId !== String(tabUserId);
+};
 const OTHER_ACCOUNT = "Vous êtes connecté avec un autre compte dans un autre onglet. Rechargez la page pour continuer.";
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
-  const userId = tokenUserId(token);
-  if (!AUTH_PATHS.includes(config.url) && tabUserId !== null && userId !== null && userId !== String(tabUserId)) {
+  if (!AUTH_PATHS.includes(config.url) && isOtherAccount(token)) {
     return Promise.reject({ response: { status: 409, data: { message: OTHER_ACCOUNT } } });
   }
   if (token) {

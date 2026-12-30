@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import { AuthContext } from "./authContext";
-import { setTabUser } from "../services/api";
+import { isOtherAccount, setTabUser } from "../services/api";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
@@ -34,8 +34,11 @@ export function AuthProvider({ children }) {
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    // Another account may have signed in from a second tab: that session is not ours to end.
+    if (!isOtherAccount(localStorage.getItem("token"))) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+    }
     setTabUser(null);
     setToken(null);
     setUser(null);

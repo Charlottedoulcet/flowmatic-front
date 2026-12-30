@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, it, expect, beforeEach } from "vitest";
 import { AuthProvider } from "./AuthContext.jsx";
@@ -51,6 +51,26 @@ describe("B12 another account signed in from a second tab", () => {
     localStorage.setItem("token", jwt(1, 1));
     await api.post("/quotes", {});
     expect(created).toBe(1);
+  });
+
+  it("logging out in a stale tab leaves the other account signed in", async () => {
+    signIn(1);
+    openTab();
+    signIn(2); // the other tab
+    await act(async () => auth.logout());
+    expect(localStorage.getItem("token")).toBe(jwt(2));
+    expect(localStorage.getItem("user")).toContain('"id":2');
+    expect(auth.token).toBeNull();
+    expect(auth.user).toBeNull();
+  });
+
+  it("logging out ends this tab's own session, even renewed elsewhere", async () => {
+    signIn(1);
+    openTab();
+    localStorage.setItem("token", jwt(1, 1));
+    await act(async () => auth.logout());
+    expect(localStorage.getItem("token")).toBeNull();
+    expect(localStorage.getItem("user")).toBeNull();
   });
 
   it("follows the account that signs in within this tab", async () => {
