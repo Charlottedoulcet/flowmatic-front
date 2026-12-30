@@ -41,11 +41,11 @@ function renderDashboard(quotes, { stats = { ...emptyStats, total: quotes.length
 describe("DashboardPage", () => {
   it("shows the stat cards from the stats endpoint, revenue per currency", async () => {
     renderDashboard([q(1, "SENT")], {
-      stats: { total: 12, countByStatus: { PENDING: 4, SIGNED: 3 }, revenueByCurrency: { EUR: 1200, USD: 50 } },
+      stats: { total: 12, countByStatus: { PENDING: 4, SIGNED: 3, PAID: 2 }, revenueByCurrency: { EUR: 1200, USD: 50 } },
     });
     expect((await screen.findByText("Total devis")).parentElement).toHaveTextContent("12");
     expect(screen.getByText("En attente").parentElement).toHaveTextContent("4");
-    expect(screen.getByText("Signés").parentElement).toHaveTextContent("3");
+    expect(screen.getByText("Signés").parentElement).toHaveTextContent("5");
     const ca = screen.getByText("CA total").parentElement;
     expect(ca).toHaveTextContent(/1\s?200\s*€/);
     expect(ca).toHaveTextContent(/50\s*USD/);
