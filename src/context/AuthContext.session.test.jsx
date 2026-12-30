@@ -7,8 +7,10 @@ import { server } from "../test/server";
 import { api } from "../services/api";
 import { getErrorMessage } from "../utils/getErrorMessage";
 
+// Same shape as the backend token: the subject is the user id.
+const jwt = (id, n = 0) => `h.${btoa(JSON.stringify({ sub: String(id), n })).replace(/=+$/, "")}.s`;
 const signIn = (id) => {
-  localStorage.setItem("token", `jwt-${id}`);
+  localStorage.setItem("token", jwt(id));
   localStorage.setItem("user", JSON.stringify({ id, roles: ["ROLE_EMPLOYEE"] }));
 };
 
@@ -35,10 +37,18 @@ describe("B12 another account signed in from a second tab", () => {
     expect(created).toBe(0);
   });
 
+  it("catches the other tab between its two writes: new token, old user", async () => {
+    signIn(1);
+    openTab();
+    localStorage.setItem("token", jwt(2));
+    await expect(api.post("/quotes", {})).rejects.toBeDefined();
+    expect(created).toBe(0);
+  });
+
   it("lets the same account through after it signed in again elsewhere", async () => {
     signIn(1);
     openTab();
-    localStorage.setItem("token", "jwt-new");
+    localStorage.setItem("token", jwt(1, 1));
     await api.post("/quotes", {});
     expect(created).toBe(1);
   });
@@ -47,7 +57,7 @@ describe("B12 another account signed in from a second tab", () => {
     signIn(1);
     openTab();
     auth.logout();
-    auth.login({ token: "jwt-2", userId: 2, roles: [] });
+    auth.login({ token: jwt(2), userId: 2, roles: [] });
     await api.post("/quotes", {});
     expect(created).toBe(1);
   });

@@ -16,9 +16,10 @@ let tabUserId = null;
 export const setTabUser = (user) => {
   tabUserId = user?.id ?? null;
 };
-const storedUserId = () => {
+// Read from the token itself (JWT subject = user id): the separately stored "user" can lag behind it.
+const tokenUserId = (token) => {
   try {
-    return JSON.parse(localStorage.getItem("user"))?.id ?? null;
+    return JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub ?? null;
   } catch {
     return null;
   }
@@ -27,8 +28,8 @@ const OTHER_ACCOUNT = "Vous êtes connecté avec un autre compte dans un autre o
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("token");
-  const userId = storedUserId();
-  if (!AUTH_PATHS.includes(config.url) && tabUserId !== null && userId !== null && userId !== tabUserId) {
+  const userId = tokenUserId(token);
+  if (!AUTH_PATHS.includes(config.url) && tabUserId !== null && userId !== null && userId !== String(tabUserId)) {
     return Promise.reject({ response: { status: 409, data: { message: OTHER_ACCOUNT } } });
   }
   if (token) {
@@ -41,6 +42,9 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const isAuthRequest = AUTH_PATHS.includes(error.config?.url);
+    // A late answer to an old session must not wipe the one that replaced it.
+    const current = localStorage.getItem("token");
+    if (current && error.config?.headers?.Authorization !== `Bearer ${current}`) return Promise.reject(error);
     if (error.response?.status === 401 && !isAuthRequest) {
       localStorage.removeItem("token");
       localStorage.removeItem("user");
