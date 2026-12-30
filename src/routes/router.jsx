@@ -12,6 +12,7 @@ import QuoteEditPage from "../pages/QuoteEditPage";
 import QuotePreviewPage from "../pages/QuotePreviewPage";
 import SettingsPage from "../pages/SettingsPage";
 import EmployeesPage from "../pages/EmployeesPage";
+import PublicQuotePage from "../pages/PublicQuotePage";
 import NotFoundPage from "../pages/NotFoundPage";
 
 export const router = createBrowserRouter([
@@ -69,6 +70,9 @@ export const router = createBrowserRouter([
       </ProtectedRoute>
     ),
   },
+
+  // Public share link: deliberately outside every auth guard and layout (no navbar, no session needed).
+  { path: "/p/:token", element: <PublicQuotePage /> },
 
   { path: "/", element: <ProtectedRoute><HomeRedirect /></ProtectedRoute> },
   { path: "*", element: <NotFoundPage /> },

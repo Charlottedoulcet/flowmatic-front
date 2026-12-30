@@ -4,10 +4,11 @@ import Tooltip from "@mui/material/Tooltip";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import EditIcon from "@mui/icons-material/Edit";
 import PrintIcon from "@mui/icons-material/Print";
+import ShareIcon from "@mui/icons-material/Share";
 import StatusChip from "../../shared/StatusChip";
 import { canEditQuote, editBlockedReason } from "../../../utils/quoteRules";
 
-export default function PreviewTopbar({ status, showEdit, onBack, onEdit }) {
+export default function PreviewTopbar({ status, showEdit, onShare, onBack, onEdit }) {
   return (
     <Box
       component="header"
@@ -32,6 +33,11 @@ export default function PreviewTopbar({ status, showEdit, onBack, onEdit }) {
         <Button size="small" variant="outlined" startIcon={<PrintIcon />} onClick={() => window.print()}>
           Télécharger PDF
         </Button>
+        {onShare && (
+          <Button size="small" variant="outlined" startIcon={<ShareIcon />} onClick={onShare}>
+            Partager
+          </Button>
+        )}
         {showEdit && (
           <Tooltip title={editBlockedReason(status) ?? ""}>
             <span tabIndex={canEditQuote(status) ? undefined : 0}>
