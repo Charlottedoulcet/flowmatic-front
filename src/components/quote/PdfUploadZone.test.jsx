@@ -5,6 +5,6 @@ import PdfUploadZone from "./PdfUploadZone";
 describe("PdfUploadZone", () => {
   it("announces a realistic waiting time", () => {
     render(<PdfUploadZone onExtract={() => {}} loading />);
-    expect(screen.getByText(/jusqu'à 2 minutes/)).toBeInTheDocument();
+    expect(screen.getByText(/jusqu'à 3 minutes/)).toBeInTheDocument();
   });
 });

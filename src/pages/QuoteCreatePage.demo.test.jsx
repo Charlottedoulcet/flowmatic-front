@@ -97,3 +97,24 @@ describe("QuoteCreatePage day dates", () => {
     expect(dayDate(1)).toHaveValue("samedi");
   });
 });
+
+describe("QuoteCreatePage unnamed hotels", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("names a hotel the PDF leaves unnamed after its category, so the quote can be saved", async () => {
+    quoteService.extract.mockResolvedValue({
+      title: "Madrid",
+      accommodations: [
+        { name: null, location: "Ségovie", rating: "4*", displayOrder: 1 },
+        { name: null, location: "Avila", rating: null, displayOrder: 2 },
+        { name: "VILLA", location: "Madrid", rating: "4*", displayOrder: 3 },
+      ],
+    });
+    const user = userEvent.setup();
+    setup();
+    await extract(user);
+    await waitFor(() => expect(screen.getByDisplayValue("Hôtel 4*")).toBeInTheDocument());
+    expect(screen.getByDisplayValue("Hôtel")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("VILLA")).toBeInTheDocument();
+  });
+});

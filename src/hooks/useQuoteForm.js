@@ -131,7 +131,8 @@ export function useQuoteForm() {
       const values = {
         ...extracted,
         days: sortByNumber(extracted.days, "dayNumber"),
-        accommodations: sortByNumber(extracted.accommodations, "displayOrder"),
+        // The form requires a name, and quotes often only give the category ("Hôtel 4 étoiles").
+        accommodations: sortByNumber(extracted.accommodations, "displayOrder")?.map((a) => ({ ...a, name: a.name || ["Hôtel", a.rating].filter(Boolean).join(" ") })),
         clientEmail: getValues("clientEmail"),
         coverImageUrl: getValues("coverImageUrl"),
       };
