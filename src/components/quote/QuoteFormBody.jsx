@@ -1,6 +1,11 @@
+import { useState } from "react";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import Dialog from "@mui/material/Dialog";
+import DialogActions from "@mui/material/DialogActions";
+import DialogContent from "@mui/material/DialogContent";
+import DialogTitle from "@mui/material/DialogTitle";
 import Divider from "@mui/material/Divider";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
@@ -15,12 +20,36 @@ import PdfUploadZone from "./PdfUploadZone";
 import SupplementList from "./SupplementList";
 import { listFormErrors } from "../../utils/listFormErrors";
 
-export default function QuoteFormBody({ register, control, errors, setValue, destination, coverImageUrl, dayFields, appendDay, removeDay, inclusionFields, appendInclusion, removeInclusion, paymentFields, appendPayment, removePayment, supplementFields, appendSupplement, removeSupplement, accommodationFields, appendAccommodation, removeAccommodation, extracting, handlePdfExtract, pdfSubtitle, activeDay, setActiveDay, saving, submitLabel, onCancel, onDelete }) {
+export default function QuoteFormBody({ register, control, errors, setValue, destination, coverImageUrl, dayFields, appendDay, removeDay, inclusionFields, appendInclusion, removeInclusion, paymentFields, appendPayment, removePayment, supplementFields, appendSupplement, removeSupplement, accommodationFields, appendAccommodation, removeAccommodation, extracting, handlePdfExtract, pdfSubtitle, activeDay, setActiveDay, saving, submitLabel, onCancel, onDelete, isDirty, confirmExtract }) {
+  const [pendingPdf, setPendingPdf] = useState(null);
+  // Never overwrite typed or saved data without asking.
+  const requestExtract = (file) => (confirmExtract || isDirty ? setPendingPdf(file) : handlePdfExtract(file));
   const errorList = listFormErrors(errors);
 
   return (
     <>
-      <PdfUploadZone onExtract={handlePdfExtract} loading={extracting} />
+      <PdfUploadZone onExtract={requestExtract} loading={extracting} />
+
+      <Dialog open={Boolean(pendingPdf)} onClose={() => setPendingPdf(null)} maxWidth="xs" fullWidth>
+        <DialogTitle sx={{ color: "text.primary" }}>Remplacer les données du devis ?</DialogTitle>
+        <DialogContent>
+          <Typography>
+            Les informations actuelles seront remplacées par celles du PDF. L'e-mail du client et l'image de couverture sont conservés.
+          </Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setPendingPdf(null)}>Annuler</Button>
+          <Button
+            variant="contained"
+            onClick={() => {
+              setPendingPdf(null);
+              handlePdfExtract(pendingPdf);
+            }}
+          >
+            Remplacer
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       <Typography sx={{ textAlign: "center", color: "text.secondary", fontSize: 13, my: 3 }}>{pdfSubtitle}</Typography>
 

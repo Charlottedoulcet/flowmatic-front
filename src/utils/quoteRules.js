@@ -3,6 +3,9 @@
 const EDITABLE = ["PENDING", "SENT"];
 const ADJECTIVE = { SIGNED: "signé", PAID: "payé", CANCELLED: "annulé" };
 
+// Items without a number go last (the comparator's NaN between two of them keeps their order).
+export const sortByNumber = (list, key) => [...(list ?? [])].sort((a, b) => (a[key] ?? Infinity) - (b[key] ?? Infinity));
+
 export const canEditQuote = (status) => EDITABLE.includes(status);
 export const canDeleteQuote = ({ status, signedAt } = {}) => !(status === "SIGNED" || status === "PAID" || signedAt);
 

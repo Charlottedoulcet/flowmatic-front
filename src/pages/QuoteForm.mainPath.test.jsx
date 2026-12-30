@@ -148,3 +148,69 @@ describe("B6 front rules mirror the back DTOs", () => {
     expect(sent.inclusions[0].included).toBe(false);
   });
 });
+
+describe("review: re-extraction on create", () => {
+  it("asks before overwriting what was already typed", async () => {
+    quoteService.extract.mockResolvedValue(quote({ title: "Extrait" }));
+    create();
+    await userEvent.type(screen.getByPlaceholderText("ex: Anna Saulnier"), "Correction");
+    await extractPdf();
+    const dialog = await screen.findByRole("dialog");
+    expect(quoteService.extract).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Remplacer" }));
+    expect(await screen.findByDisplayValue("Extrait")).toBeInTheDocument();
+  });
+});
+
+describe("review: accommodation order", () => {
+  it("follows displayOrder on load, unnumbered last, and is kept by a plain save", async () => {
+    const acc = (name, displayOrder) => ({ name, location: "Lima", displayOrder });
+    await edit({ accommodations: [acc("B", 2), acc("C", null), acc("A", 1)] });
+    await save();
+    await waitFor(() => expect(quoteService.update).toHaveBeenCalled());
+    expect(quoteService.update.mock.calls[0][1].accommodations.map((a) => [a.name, a.displayOrder]))
+      .toEqual([["A", 1], ["B", 2], ["C", 3]]);
+  });
+});
+
+describe("review: payment percentage total, same as the backend", () => {
+  const payments = (...values) =>
+    values.map((percentage) => ({ description: "Acompte", percentage, dueDateDescription: "à la réservation" }));
+
+  it("refuses a total just above 100", async () => {
+    await edit({ paymentConditions: payments(50, 50.004) });
+    await save();
+    expect(await screen.findByRole("status")).toHaveTextContent("pourcentage");
+    expect(quoteService.update).not.toHaveBeenCalled();
+  });
+
+  it("accepts exactly 100 despite float addition", async () => {
+    await edit({ paymentConditions: payments(33.4, 33.3, 33.3) });
+    await save();
+    await waitFor(() => expect(quoteService.update).toHaveBeenCalled());
+  });
+});
+
+describe("review: errors are shown on the field itself", () => {
+  const acc = { name: "H", location: "Lima" };
+  const pay = { description: "Acompte", percentage: 20, dueDateDescription: "à la réservation" };
+  it.each([
+    ["accommodations", "name", acc, 255],
+    ["accommodations", "location", acc, 255],
+    ["accommodations", "rating", acc, 50],
+    ["accommodations", "description", acc, 5000],
+    ["supplements", "description", {}, 500],
+    ["inclusions", "description", { included: true }, 5000],
+    ["paymentConditions", "description", pay, 500],
+    ["paymentConditions", "dueDateDescription", pay, 255],
+  ])("%s.%s too long: flagged, value untouched", async (list, field, row, max) => {
+    const value = "x".repeat(max + 1);
+    await edit({ [list]: [{ ...row, [field]: value }] });
+    await save();
+    const input = document.querySelector(`[name="${list}.0.${field}"]`);
+    await waitFor(() => expect(input).toHaveAttribute("aria-invalid", "true"));
+    expect(screen.getByText(`Maximum ${max} caractères`)).toBeInTheDocument();
+    expect(input).toHaveValue(value);
+    expect(quoteService.update).not.toHaveBeenCalled();
+  });
+});

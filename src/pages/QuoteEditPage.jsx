@@ -17,7 +17,7 @@ import QuoteHistory from "../components/quote/QuoteHistory";
 import QuoteFormBody from "../components/quote/QuoteFormBody";
 import { useQuoteForm } from "../hooks/useQuoteForm";
 import { quoteService } from "../services/quoteService";
-import { canDeleteQuote, deleteBlockedReason, editBlockedReason } from "../utils/quoteRules";
+import { canDeleteQuote, deleteBlockedReason, editBlockedReason, sortByNumber } from "../utils/quoteRules";
 import { getErrorMessage } from "../utils/getErrorMessage";
 
 export default function QuoteEditPage() {
@@ -29,7 +29,6 @@ export default function QuoteEditPage() {
   const [loadError, setLoadError] = useState(null);
   const [deleteDialog, setDeleteDialog] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [pendingPdf, setPendingPdf] = useState(null);
   const [status, setStatus] = useState(null);
   const [signedAt, setSignedAt] = useState(null);
 
@@ -58,7 +57,8 @@ export default function QuoteEditPage() {
         setSignedAt(quote.signedAt ?? null);
         const sortedQuote = {
           ...quote,
-          days: [...(quote.days ?? [])].sort((a, b) => a.dayNumber - b.dayNumber),
+          days: sortByNumber(quote.days, "dayNumber"),
+          accommodations: sortByNumber(quote.accommodations, "displayOrder"),
         };
         reset(sortedQuote);
         setActiveDay(0);
@@ -131,7 +131,7 @@ export default function QuoteEditPage() {
       ) : (
         <QuoteFormBody
           {...form}
-          handlePdfExtract={setPendingPdf} // confirm before overwriting the saved quote
+          confirmExtract // the saved quote would be overwritten
           pdfSubtitle="— ou modifier les champs ci-dessous —"
           submitLabel="Enregistrer les modifications"
           onDelete={() => setDeleteDialog(true)}
@@ -139,27 +139,6 @@ export default function QuoteEditPage() {
       )}
 
       <QuoteHistory quoteId={id} refreshKey={status} />
-
-      <Dialog open={Boolean(pendingPdf)} onClose={() => setPendingPdf(null)} maxWidth="xs" fullWidth>
-        <DialogTitle sx={{ color: "text.primary" }}>Remplacer les données du devis ?</DialogTitle>
-        <DialogContent>
-          <Typography>
-            Les informations actuelles seront remplacées par celles du PDF. L'e-mail du client et l'image de couverture sont conservés.
-          </Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setPendingPdf(null)}>Annuler</Button>
-          <Button
-            variant="contained"
-            onClick={() => {
-              setPendingPdf(null);
-              form.handlePdfExtract(pendingPdf);
-            }}
-          >
-            Remplacer
-          </Button>
-        </DialogActions>
-      </Dialog>
 
       <Dialog open={deleteDialog} onClose={() => setDeleteDialog(false)} maxWidth="xs" fullWidth>
         <DialogTitle sx={{ color: "text.primary" }}>Supprimer ce devis ?</DialogTitle>

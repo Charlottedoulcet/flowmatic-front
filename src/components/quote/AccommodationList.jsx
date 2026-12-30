@@ -80,6 +80,8 @@ export default function AccommodationList({ fields, register, errors, append, re
                   <TableCell>
                     <TextField
                       {...register(`accommodations.${index}.rating`, maxText(50))}
+                      error={!!errors.accommodations?.[index]?.rating}
+                      helperText={errors.accommodations?.[index]?.rating?.message}
                       variant="standard"
                       placeholder="ex: 4*"
                       size="small"
@@ -89,6 +91,8 @@ export default function AccommodationList({ fields, register, errors, append, re
                   <TableCell>
                     <TextField
                       {...register(`accommodations.${index}.description`, maxText(5000))}
+                      error={!!errors.accommodations?.[index]?.description}
+                      helperText={errors.accommodations?.[index]?.description?.message}
                       variant="standard"
                       placeholder="Description"
                       size="small"

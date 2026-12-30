@@ -16,14 +16,17 @@ import { requiredText } from "../../utils/formRules";
 
 const PERCENT_MSG = "Le pourcentage doit être compris entre 0 et 100";
 
+// The backend adds BigDecimals exactly, so add scaled integers rather than floats.
+// ponytail: exact up to 10 decimals, far beyond what anyone types
+const SCALE = 1e10;
+
 const percentageRules = {
   valueAsNumber: true,
   validate: {
     required: (v) => !Number.isNaN(v ?? NaN) || "Le pourcentage est obligatoire",
     range: (v) => (v >= 0.01 && v <= 100) || PERCENT_MSG,
     total: (_, { paymentConditions }) =>
-      // compared in cents to avoid floating point noise
-      Math.round(paymentConditions.reduce((sum, p) => sum + (p.percentage || 0), 0) * 100) <= 10000 ||
+      paymentConditions.reduce((sum, p) => sum + Math.round((p.percentage || 0) * SCALE), 0) <= 100 * SCALE ||
       "La somme des pourcentages ne peut pas dépasser 100",
   },
 };

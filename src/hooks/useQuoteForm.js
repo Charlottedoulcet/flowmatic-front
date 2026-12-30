@@ -4,6 +4,7 @@ import { quoteService } from "../services/quoteService";
 import { useSnackbar } from "./useSnackbar";
 import { getErrorMessage } from "../utils/getErrorMessage";
 import { applyServerErrors } from "../utils/applyServerErrors";
+import { sortByNumber } from "../utils/quoteRules";
 
 // Form paths that display an inline error (server 400 field errors on these are shown under the field).
 const INLINE_ERROR_FIELDS = ["title", "clientName", "destination", "participantCount", "startDate", "endDate", "pricePerPerson", "currency", "clientEmail", "accommodations.*.location", "paymentConditions.*.description", "days.*.date", "days.*.title", "supplements.*.pricePerPerson", "supplements.*.totalPrice", "paymentConditions.*.percentage"];
@@ -94,7 +95,13 @@ export function useQuoteForm() {
       const extracted = await quoteService.extract(file);
       // keepDefaultValues: extracted data must count as unsaved changes (isDirty) so useBlocker warns
       // The PDF never contains the client email or the cover image: keep what is already there.
-      const values = { ...extracted, clientEmail: getValues("clientEmail"), coverImageUrl: getValues("coverImageUrl") };
+      const values = {
+        ...extracted,
+        days: sortByNumber(extracted.days, "dayNumber"),
+        accommodations: sortByNumber(extracted.accommodations, "displayOrder"),
+        clientEmail: getValues("clientEmail"),
+        coverImageUrl: getValues("coverImageUrl"),
+      };
       const badDates = Object.keys(DATE_LABELS).filter((name) => values[name] && !isIsoDate(values[name]));
       badDates.forEach((name) => (values[name] = ""));
       reset(values, { keepDefaultValues: true });
