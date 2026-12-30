@@ -62,7 +62,6 @@ The app communicates with a Spring Boot backend ([flowmatic-back](https://github
 | Axios                    | HTTP client with JWT interceptors            |
 | Vite 8                   | Dev server and production bundler            |
 | Vitest + Testing Library | Unit and component tests                     |
-| CSS Modules              | Scoped component-level styles                |
 | ESLint                   | Code quality and consistency                 |
 
 ---
