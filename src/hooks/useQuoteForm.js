@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { quoteService } from "../services/quoteService";
 import { useSnackbar } from "./useSnackbar";
@@ -51,6 +51,14 @@ export function useQuoteForm() {
   const { register, control, handleSubmit: rhfHandleSubmit, reset, watch, setValue, getValues, setError, clearErrors, formState: { errors, isDirty } } =
     useForm({ defaultValues: DEFAULT_VALUES });
 
+  // Refresh, tab close and the redirect on an expired session leave without the router: ask the browser to confirm.
+  useEffect(() => {
+    if (!isDirty) return undefined;
+    const confirmLeave = (event) => event.preventDefault();
+    window.addEventListener("beforeunload", confirmLeave);
+    return () => window.removeEventListener("beforeunload", confirmLeave);
+  }, [isDirty]);
+
   // The day panels are hidden behind tabs: open the first one that has an error.
   function showDayWithError(dayIndexes) {
     const first = dayIndexes.map(Number).filter(Number.isInteger).sort((x, y) => x - y)[0];
@@ -76,6 +84,13 @@ export function useQuoteForm() {
 
   // Server 400 field errors go inline; anything else is toasted (French text only).
   function handleServerError(err) {
+    // Only reached if the user refused to leave: the form is intact and a new token is picked up on the next save.
+    if (err.response?.status === 401) {
+      const message = "Session expirée : reconnectez-vous dans un autre onglet, puis enregistrez de nouveau.";
+      showError(message);
+      setError("root.server", { message });
+      return;
+    }
     const days = [];
     const setFieldError = (name, error) => {
       if (name.startsWith("days.")) days.push(name.split(".")[1]);
