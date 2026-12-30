@@ -36,8 +36,8 @@ The app communicates with a Spring Boot backend ([flowmatic-back](https://github
 - 👥 **Role-based access** — ADMIN manages employees and agency settings, EMPLOYEE works on quotes
 - 📊 **Dashboard** — stats and revenue per currency, search, status filter, pagination, "mine" or whole agency
 - 🔄 **Status changes** — with a history timeline
-- 📝 **Quote creation** — multi-step form with PDF upload + AI extraction prefill
-- ✏️ **Quote editor** — edit all quote sections (days, inclusions, payments, supplements, accommodations)
+- 📝 **Quote creation** — form with PDF upload + AI extraction prefill
+- ✏️ **Quote editor** — edit all quote sections (days, inclusions, payments, supplements, accommodations) while the quote is pending or sent
 - 👀 **Quote preview** — branded, client-ready quote page using agency colors and logo
 - 📄 **PDF export** — "Télécharger PDF" button with full `@media print` styling for a clean export
 - 🤖 **PDF-to-quote AI flow** — upload a PDF, Claude extracts the data, user validates before saving
@@ -149,6 +149,7 @@ App available at `http://localhost:5173`.
 
 | Route                 | Page                | Access        |
 | --------------------- | ------------------- | ------------- |
+| `/`                   | Redirects to the dashboard or employees | 🔒 Auth |
 | `/login`              | Login               | 🌐 Public     |
 | `/register`           | Register            | 🌐 Public     |
 | `/dashboard`          | Dashboard           | 🔒 EMPLOYEE (admin-only accounts go to `/employees`) |
@@ -189,7 +190,7 @@ JWT tokens are automatically injected into every request via an Axios **request 
 
 Auth state is managed with a **React Context** (`AuthContext`):
 
-- On login, the JWT token and user info (`userId`, `agencyId`, names, `roles`) are stored in `localStorage` and the context.
+- On login, the JWT token and user info (`id`, `agencyId`, names, `roles`) are stored in `localStorage` and the context.
 - `ProtectedRoute` redirects unauthenticated users to `/login`.
 - `RoleRoute` restricts access to ADMIN-only pages (Settings, Employees).
 - The `Navbar` adapts its menu items based on the user's role.
