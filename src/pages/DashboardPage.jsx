@@ -115,7 +115,8 @@ export default function DashboardPage() {
       <Box sx={{ display: "flex", gap: 2, mb: 3, mt: 1, flexWrap: "wrap" }}>
         <StatCard title="Total devis" value={stats.total} />
         <StatCard title="En attente" value={stats.countByStatus?.PENDING ?? 0} color="warning.main" />
-        <StatCard title="Signés" value={stats.countByStatus?.SIGNED ?? 0} color="success.main" />
+        {/* A paid quote was signed. */}
+        <StatCard title="Signés" value={(stats.countByStatus?.SIGNED ?? 0) + (stats.countByStatus?.PAID ?? 0)} color="success.main" />
         <StatCard title="CA total" value={formatRevenue(stats.revenueByCurrency)} />
       </Box>
 
