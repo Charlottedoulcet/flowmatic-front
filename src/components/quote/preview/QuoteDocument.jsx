@@ -15,6 +15,11 @@ export default function QuoteDocument({ agency, quote }) {
   return (
     <>
       <PreviewCoverImage agency={agency} quote={quote} />
+      {/* The agency's two brand colors, side by side under the cover */}
+      <Box aria-hidden="true" sx={{ display: "flex", height: 8, printColorAdjust: "exact" }}>
+        <Box sx={{ flex: 2, bgcolor: "primary.main" }} />
+        <Box sx={{ flex: 1, bgcolor: "secondary.main" }} />
+      </Box>
 
       <Box sx={{ bgcolor: "background.paper", maxWidth: 1100, mx: "auto", my: 4, px: { xs: 2, sm: 6 }, pt: 4, pb: 6, borderRadius: 2, "@media print": { boxShadow: "none", my: 0, borderRadius: 0, px: 3 } }}>
         <PreviewInfoGrid quote={quote} />
