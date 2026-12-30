@@ -39,7 +39,7 @@ export default function PreviewItinerarySummary({ days }) {
             {sortedDays.map((day) => (
               <TableRow key={day.dayNumber}>
                 <TableCell>
-                  <Typography sx={{ color: "primary.main", fontWeight: 700, fontSize: "13px" }}>J{day.dayNumber}</Typography>
+                  <Typography sx={{ color: "secondary.main", fontWeight: 700, fontSize: "13px" }}>J{day.dayNumber}</Typography>
                 </TableCell>
                 <TableCell sx={{ whiteSpace: "nowrap" }}>{displayDayDate(day.date)}</TableCell>
                 <TableCell>{day.summary ?? "—"}</TableCell>
