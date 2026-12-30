@@ -85,7 +85,7 @@ export default function QuotePreviewPage() {
         <QuoteDocument agency={agency} quote={quote} />
         {hasRole("EMPLOYEE") && (
           <ThemeProvider theme={baseTheme}>
-            <ShareDialog quoteId={quote.id} open={shareOpen} onClose={() => setShareOpen(false)} />
+            <ShareDialog quoteId={quote.id} quoteStatus={quote.status} open={shareOpen} onClose={() => setShareOpen(false)} />
           </ThemeProvider>
         )}
       </Box>

@@ -11,7 +11,7 @@ vi.mock("../services/agencyService", () => ({ agencyService: { getAgency: vi.fn(
 const auth = vi.hoisted(() => ({ roles: ["EMPLOYEE"] }));
 vi.mock("../context/useAuth", () => ({ useAuth: () => ({ hasRole: (r) => auth.roles.includes(r) }) }));
 vi.mock("../components/quote/share/ShareDialog", () => ({
-  default: ({ quoteId, open }) => (open ? <div>share dialog for {quoteId}</div> : null),
+  default: ({ quoteId, quoteStatus, open }) => (open ? <div>share dialog for {quoteId} ({quoteStatus})</div> : null),
 }));
 
 function renderPage() {
@@ -31,7 +31,7 @@ describe("QuotePreviewPage sharing", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "Partager" }));
 
-    expect(screen.getByText("share dialog for 42")).toBeInTheDocument();
+    expect(screen.getByText("share dialog for 42 (SENT)")).toBeInTheDocument();
   });
 
   it("does not offer sharing to users without the EMPLOYEE role", async () => {

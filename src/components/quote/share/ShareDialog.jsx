@@ -11,6 +11,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { shareService } from "../../../services/shareService";
 import { getErrorMessage } from "../../../utils/getErrorMessage";
+import { STATUS_CONFIG } from "../../../utils/statusConfig";
 
 const DEFAULT_DAYS = "30";
 const DAYS_ERROR = "Entrez un nombre entier de jours entre 1 et 365";
@@ -18,7 +19,13 @@ const DAYS_ERROR = "Entrez un nombre entier de jours entre 1 et 365";
 const isValidDays = (value) => /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 365;
 const formatDate = (iso) => new Date(iso).toLocaleDateString("fr-FR");
 
-export default function ShareDialog({ quoteId, open, onClose }) {
+// The backend rejects link creation for these statuses; revoking stays possible.
+const NOT_SHAREABLE = {
+  PENDING: `Pour partager ce devis, il doit d'abord être marqué comme « ${STATUS_CONFIG.SENT.label} ».`,
+  CANCELLED: "Un devis annulé ne peut pas être partagé.",
+};
+
+export default function ShareDialog({ quoteId, quoteStatus, open, onClose }) {
   const [status, setStatus] = useState(null); // { active, expiresAt } | null while loading
   const [shareUrl, setShareUrl] = useState(null); // only known right after creation
   const [days, setDays] = useState(DEFAULT_DAYS);
@@ -88,6 +95,7 @@ export default function ShareDialog({ quoteId, open, onClose }) {
   };
 
   const active = status?.active;
+  const blockedReason = NOT_SHAREABLE[quoteStatus];
 
   return (
     <Dialog open={open} onClose={busy ? undefined : onClose} fullWidth maxWidth="sm" aria-labelledby="share-dialog-title">
@@ -122,24 +130,28 @@ export default function ShareDialog({ quoteId, open, onClose }) {
               </Box>
             )}
             {copied && <Typography role="status" color="success.main" sx={{ mb: 2 }}>Lien copié</Typography>}
-            {active && !shareUrl && (
+            {active && !shareUrl && !blockedReason && (
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                 Pour des raisons de sécurité, le lien n'est affiché qu'à sa création. Régénérez-en un pour le récupérer :
                 l'ancien lien cessera alors de fonctionner.
               </Typography>
             )}
 
-            <TextField
-              label="Durée de validité (jours)"
-              type="number"
-              size="small"
-              value={days}
-              onChange={(e) => setDays(e.target.value)}
-              error={daysError}
-              helperText={daysError ? DAYS_ERROR : "Entre 1 et 365 jours"}
-              slotProps={{ htmlInput: { min: 1, max: 365 } }}
-              sx={{ mb: 1 }}
-            />
+            {blockedReason ? (
+              <Alert severity="info">{blockedReason}</Alert>
+            ) : (
+              <TextField
+                label="Durée de validité (jours)"
+                type="number"
+                size="small"
+                value={days}
+                onChange={(e) => setDays(e.target.value)}
+                error={daysError}
+                helperText={daysError ? DAYS_ERROR : "Entre 1 et 365 jours"}
+                slotProps={{ htmlInput: { min: 1, max: 365 } }}
+                sx={{ mb: 1 }}
+              />
+            )}
           </>
         )}
       </DialogContent>
@@ -147,7 +159,7 @@ export default function ShareDialog({ quoteId, open, onClose }) {
         {active && (
           <Button color="error" onClick={handleRevoke} disabled={busy}>Révoquer</Button>
         )}
-        {status && (
+        {status && !blockedReason && (
           <Button variant="outlined" onClick={handleCreate} disabled={busy}>
             {active ? "Régénérer" : "Créer le lien"}
           </Button>

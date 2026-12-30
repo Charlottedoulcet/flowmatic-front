@@ -169,6 +169,32 @@ describe("ShareDialog", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it.each([
+    ["PENDING", /marqué comme « Envoyé »/],
+    ["CANCELLED", /devis annulé ne peut pas être partagé/i],
+  ])("offers no link creation for a %s quote and explains why", async (quoteStatus, reason) => {
+    mockStatus(NONE);
+    render(<ShareDialog quoteId={7} quoteStatus={quoteStatus} open onClose={() => {}} />);
+
+    expect(await screen.findByText(reason)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Créer le lien" })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/durée de validité/i)).not.toBeInTheDocument();
+  });
+
+  it.each(["PENDING", "CANCELLED"])("still revokes an existing link of a %s quote, without regenerating", async (quoteStatus) => {
+    mockStatus(ACTIVE);
+    server.use(http.delete(URL_PATH, () => new HttpResponse(null, { status: 204 })));
+    const user = userEvent.setup();
+    render(<ShareDialog quoteId={7} quoteStatus={quoteStatus} open onClose={() => {}} />);
+
+    const revoke = await screen.findByRole("button", { name: "Révoquer" });
+    expect(screen.queryByRole("button", { name: "Régénérer" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Régénérez-en un/)).not.toBeInTheDocument();
+    await user.click(revoke);
+
+    expect(await screen.findByText(/aucun lien actif/i)).toBeInTheDocument();
+  });
+
   it("does not load anything while closed", async () => {
     let called = false;
     server.use(http.get(URL_PATH, () => {
